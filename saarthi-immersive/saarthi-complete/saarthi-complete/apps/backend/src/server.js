@@ -23,10 +23,7 @@ import messageRoutes from './routes/messages.js';
 import Message from './models/Message.js';
 import { eventBus } from './utils/eventBus.js';
 
-// --------------------------------------------------
-// 1. ENVIRONMENT VALIDATION
-// --------------------------------------------------
-
+// Validate environment variables
 const requiredEnv = [
   'MONGODB_URI',
   'JWT_ACCESS_SECRET',
@@ -35,85 +32,27 @@ const requiredEnv = [
 
 for (const key of requiredEnv) {
   if (!process.env[key]) {
-    console.error(`Missing environment variable: ${key}`);
+    console.error(`Missing required environment variable: ${key}`);
     process.exit(1);
   }
 }
 
 const PORT = Number(process.env.PORT) || 5000;
-
-const CLIENT_ORIGINS = (
-  process.env.CLIENT_ORIGIN ||
-  'http://localhost:5173,http://172.29.16.1:5173'
-)
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-
-// --------------------------------------------------
-// 2. EXPRESS AND HTTP SERVER
-// --------------------------------------------------
+const CLIENT_ORIGIN =
+  process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 
 const app = express();
 const server = http.createServer(app);
 
-// --------------------------------------------------
-// 3. CORS CONFIGURATION
-// --------------------------------------------------
-
-const corsOptions = {
-  origin: (origin, callback) => {
-    // Allow requests without an Origin header, such as
-    // health checks and local command-line requests.
-    if (!origin || CLIENT_ORIGINS.includes(origin)) {
-      return callback(null, true);
-    }
-
-    // Allow private LAN Vite addresses during development.
-    if (process.env.NODE_ENV !== 'production') {
-      try {
-        const parsed = new URL(origin);
-
-        const isDevelopmentPort = parsed.port === '5173';
-        const isPrivateIPv4 =
-          /^10\./.test(parsed.hostname) ||
-          /^192\.168\./.test(parsed.hostname) ||
-          /^172\.(1[6-9]|2\d|3[01])\./.test(parsed.hostname);
-
-        if (
-          parsed.protocol === 'http:' &&
-          isDevelopmentPort &&
-          isPrivateIPv4
-        ) {
-          return callback(null, true);
-        }
-      } catch {
-        // Reject invalid origins below.
-      }
-    }
-
-    return callback(new Error(`CORS blocked origin: ${origin}`));
-  },
-
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-};
-
-app.use(cors(corsOptions));
-
-// --------------------------------------------------
-// 4. SOCKET.IO
-// --------------------------------------------------
-
+// Socket.IO configuration
 const io = new Server(server, {
-  cors: corsOptions,
+  cors: {
+    origin: CLIENT_ORIGIN,
+    credentials: true,
+  },
 });
 
-// --------------------------------------------------
-// 5. SECURITY AND MIDDLEWARE
-// --------------------------------------------------
-
+// Security and middleware
 app.use(
   helmet({
     crossOriginResourcePolicy: {
@@ -122,15 +61,19 @@ app.use(
   })
 );
 
+app.use(
+  cors({
+    origin: CLIENT_ORIGIN,
+    credentials: true,
+  })
+);
+
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(morgan('dev'));
 
-// --------------------------------------------------
-// 6. RATE LIMITING
-// --------------------------------------------------
-
+// API rate limiting
 app.use(
   '/api',
   rateLimit({
@@ -144,18 +87,12 @@ app.use(
   })
 );
 
-// --------------------------------------------------
-// 7. DOMAIN EVENTS
-// --------------------------------------------------
-
+// Domain events
 eventBus.on('post:created', (event) => {
   console.log('Domain event: post created', event.postId);
 });
 
-// --------------------------------------------------
-// 8. HEALTH CHECK
-// --------------------------------------------------
-
+// Health check
 app.get('/api/health', (req, res) => {
   const connected = mongoose.connection.readyState === 1;
 
@@ -168,20 +105,14 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// --------------------------------------------------
-// 9. API ROUTES
-// --------------------------------------------------
-
+// API routes
 app.use('/api/auth', authRoutes);
 app.use('/api/destinations', destinationRoutes);
 app.use('/api/posts', postRoutes);
 app.use('/api/itineraries', itineraryRoutes);
 app.use('/api/messages', messageRoutes);
 
-// --------------------------------------------------
-// 10. SOCKET.IO AUTHENTICATION
-// --------------------------------------------------
-
+// Socket.IO authentication
 io.use((socket, next) => {
   try {
     const token = socket.handshake.auth?.token;
@@ -195,7 +126,7 @@ io.use((socket, next) => {
       process.env.JWT_ACCESS_SECRET
     );
 
-    if (!decoded || !decoded.sub) {
+    if (!decoded.sub) {
       return next(new Error('Invalid access token'));
     }
 
@@ -206,12 +137,9 @@ io.use((socket, next) => {
   }
 });
 
-// --------------------------------------------------
-// 11. SOCKET.IO EVENTS
-// --------------------------------------------------
-
+// Socket.IO events
 io.on('connection', (socket) => {
-  console.log('Authenticated socket connected:', socket.id);
+  console.log(`Authenticated socket connected: ${socket.id}`);
 
   socket.on('conversation:join', (conversationId) => {
     if (
@@ -222,7 +150,8 @@ io.on('connection', (socket) => {
       return;
     }
 
-    // TODO: Verify conversation membership before joining.
+    // TODO: Verify the authenticated user belongs to this
+    // conversation before allowing them to join its room.
     socket.join(conversationId);
   });
 
@@ -273,24 +202,18 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', (reason) => {
-    console.log('Socket disconnected:', reason);
+    console.log(`Socket disconnected: ${reason}`);
   });
 });
 
-// --------------------------------------------------
-// 12. NOT FOUND HANDLER
-// --------------------------------------------------
-
+// Not found handler
 app.use((req, res) => {
   res.status(404).json({
     message: 'API endpoint not found.',
   });
 });
 
-// --------------------------------------------------
-// 13. GLOBAL ERROR HANDLER
-// --------------------------------------------------
-
+// Global error handler
 app.use((err, req, res, next) => {
   console.error('API Error:', err);
 
@@ -304,14 +227,9 @@ app.use((err, req, res, next) => {
   });
 });
 
-// --------------------------------------------------
-// 14. MONGODB CONNECTION
-// --------------------------------------------------
-
+// MongoDB connection
 async function connectDatabase() {
   try {
-    console.log('Connecting to MongoDB Atlas...');
-
     await mongoose.connect(process.env.MONGODB_URI, {
       serverSelectionTimeoutMS: 15000,
       connectTimeoutMS: 15000,
@@ -320,22 +238,17 @@ async function connectDatabase() {
     console.log('MongoDB Atlas connected successfully');
     console.log('Database:', mongoose.connection.name);
   } catch (error) {
-    console.error('MongoDB connection failed:', error.message);
+    console.error(
+      'MongoDB connection failed:',
+      error.message
+    );
+
     throw error;
   }
 }
 
-// --------------------------------------------------
-// 15. GRACEFUL SHUTDOWN
-// --------------------------------------------------
-
-let shuttingDown = false;
-
+// Graceful shutdown
 async function shutdown(signal) {
-  if (shuttingDown) return;
-
-  shuttingDown = true;
-
   console.log(`${signal} received. Shutting down Saarthi API...`);
 
   server.close(async () => {
@@ -348,35 +261,19 @@ async function shutdown(signal) {
       process.exit(1);
     }
   });
-
-  setTimeout(() => {
-    console.error('Forced shutdown after timeout');
-    process.exit(1);
-  }, 10000).unref();
 }
 
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 
-// --------------------------------------------------
-// 16. START SERVER
-// --------------------------------------------------
-
+// Start application only after MongoDB connects
 async function startServer() {
   try {
     await connectDatabase();
 
     server.listen(PORT, '0.0.0.0', () => {
-      console.log('');
-      console.log('====================================');
-      console.log('       SAARTHI BACKEND STARTED');
-      console.log('====================================');
-      console.log(`API Port: ${PORT}`);
-      console.log(`Client origins: ${CLIENT_ORIGINS.join(', ')}`);
-      console.log(`Database: ${mongoose.connection.name}`);
+      console.log(`Saarthi API listening on port ${PORT}`);
       console.log(`Health: http://localhost:${PORT}/api/health`);
-      console.log('====================================');
-      console.log('');
     });
   } catch (error) {
     console.error('Saarthi API startup failed:', error.message);
