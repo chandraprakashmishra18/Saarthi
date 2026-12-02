@@ -38,6 +38,13 @@ function MediaImage({media,className='',label='Destination image unavailable'}){
   return <><img className={className} src={media.url} alt={label} loading="lazy" onError={()=>setFailed(true)}/><a className="media-credit" href={media.page} target="_blank" rel="noreferrer" onClick={event=>event.stopPropagation()}>{media.credit} · {media.license}</a></>;
 }
 
+function PostMedia({post,active=false}){
+  if(!post?.mediaUrl)return null;
+  const src=`${API_BASE}${post.mediaUrl}`;
+  if(post.mediaType==='video')return <MediaVideo src={src} className="post-media-video" active={active} label="Creator video unavailable"/>;
+  return <img className="post-media-image" src={src} alt="Creator travel post" loading="lazy"/>;
+}
+
 async function api(path,{token,...options}={}){
   const headers={'Content-Type':'application/json',...(options.headers||{})};
   if(token)headers.Authorization=`Bearer ${token}`;
@@ -59,7 +66,7 @@ function App(){
   const [loadingDestinations,setLoadingDestinations]=useState(true),[notice,setNotice]=useState(''),[heroPlaying,setHeroPlaying]=useState(true),[focusedDestination,setFocusedDestination]=useState(0);
   const [query,setQuery]=useState(''),[region,setRegion]=useState('All regions'),[category,setCategory]=useState('All interests');
   const [authMode,setAuthMode]=useState('Login'),[authForm,setAuthForm]=useState({name:'',email:'',password:''}),[busy,setBusy]=useState(false);
-  const [postForm,setPostForm]=useState({caption:'',location:''}),[profileForm,setProfileForm]=useState({name:'',bio:'',homeBase:'',interests:'',travelPace:'',budgetRange:''});
+  const [postForm,setPostForm]=useState({caption:'',location:'',category:'Culture and heritage'}),[postFile,setPostFile]=useState(null),[savedPosts,setSavedPosts]=useState([]),[commentDraft,setCommentDraft]=useState(''),[profileForm,setProfileForm]=useState({name:'',bio:'',homeBase:'',interests:'',travelPace:'',budgetRange:''});
   const [planner,setPlanner]=useState({destination:'Ladakh',days:'4',budget:'30000',style:'Slow and thoughtful',interests:'Culture, food and nature'}),[generated,setGenerated]=useState(null);
   const [journeyForm,setJourneyForm]=useState({title:'',destination:'',startDate:'',endDate:'',notes:''});
   const sessionRestoreStarted=useRef(false);
@@ -98,6 +105,7 @@ function App(){
     if(!user){setItineraries([]);return;}
     api('/itineraries',{token}).then(setItineraries).catch(error=>setNotice(error.message));
   },[user?.id,token]);
+  useEffect(()=>{if(!user||!token){setSavedPosts([]);return;}api('/posts/saved/mine',{token}).then(data=>setSavedPosts(data.map(post=>post._id))).catch(()=>{});},[user?.id,token]);
 
   const regionOptions=useMemo(()=>['All regions',...new Set(destinations.map(d=>d.stateOrUT).filter(Boolean).sort())],[destinations]);
   const visibleDestinations=useMemo(()=>destinations.filter(d=>{
@@ -117,8 +125,11 @@ function App(){
   const logout=async()=>{try{await api('/auth/logout',{token,method:'POST'});}catch{}setUser(null);setToken('');localStorage.removeItem('saarthi_user');localStorage.removeItem('saarthi_access');setPage('home');setNotice('You are signed out.');};
   const requireUser=()=>{if(user)return true;openAuth('Login');setNotice('Log in to save your journeys and travel notes.');return false;};
   const toggleSave=async destination=>{if(!requireUser())return;try{const data=await api(`/auth/saved-destinations/${destination.slug}`,{token,method:'POST'});const next={...user,savedDestinations:data.savedDestinations};saveSession(next,token);setNotice(data.saved?'Saved to your journeys.':'Removed from your saved places.');}catch(error){setNotice(error.message);}};
-  const createPost=async event=>{event.preventDefault();if(!requireUser())return;setBusy(true);try{const post=await api('/posts',{token,method:'POST',body:JSON.stringify({caption:postForm.caption,location:postForm.location})});setPosts(current=>[post,...current]);setPostForm({caption:'',location:''});setNotice('Your travel note is live.');}catch(error){setNotice(error.message);}finally{setBusy(false);}};
+  const createPost=async event=>{event.preventDefault();if(!requireUser())return;setBusy(true);try{let mediaId;if(postFile){const uploaded=await api('/media',{token,method:'POST',headers:{'Content-Type':'application/octet-stream','X-Media-Type':postFile.type},body:postFile});mediaId=uploaded.id;}const tags=[postForm.category].filter(Boolean);const post=await api('/posts',{token,method:'POST',body:JSON.stringify({caption:postForm.caption,location:postForm.location,tags,mediaId})});setPosts(current=>[post,...current]);setPostForm({caption:'',location:'',category:'Culture and heritage'});setPostFile(null);setNotice('Your travel story is live.');}catch(error){setNotice(error.message);}finally{setBusy(false);}};
   const toggleLike=async post=>{if(!requireUser())return;try{const result=await api(`/posts/${post._id}/like`,{token,method:'POST'});const update=item=>item?{...item,likes:Array(result.likes).fill('liked'),_liked:result.liked}:item;setPosts(current=>current.map(item=>item._id===post._id?update(item):item));setDetail(current=>current?._id===post._id?update(current):current);}catch(error){setNotice(error.message);}};
+  const toggleSavePost=async post=>{if(!requireUser())return;try{const result=await api(`/posts/${post._id}/save`,{token,method:'POST'});setSavedPosts(current=>result.saved?[...new Set([...current,post._id])]:current.filter(id=>id!==post._id));setNotice(result.saved?'Story saved.':'Story removed from saved posts.');}catch(error){setNotice(error.message);}};
+  const addComment=async event=>{event.preventDefault();if(!detail?._id||!commentDraft.trim()||!requireUser())return;try{const comment=await api(`/posts/${detail._id}/comments`,{token,method:'POST',body:JSON.stringify({text:commentDraft})});setDetail(current=>({...current,comments:[...(current.comments||[]),comment]}));setCommentDraft('');}catch(error){setNotice(error.message);}};
+  const sharePost=async post=>{const url=`${window.location.origin}/stories/${post._id}`;try{if(navigator.share)await navigator.share({title:'A Saarthi travel story',text:post.caption,url});else{await navigator.clipboard.writeText(url);setNotice('Story link copied.');}}catch(error){if(error.name!=='AbortError')setNotice('Could not share this story from this browser.');}};
   const saveProfile=async event=>{event.preventDefault();if(!requireUser())return;setBusy(true);try{const data=await api('/auth/profile',{token,method:'PATCH',body:JSON.stringify({name:profileForm.name,bio:profileForm.bio,homeBase:profileForm.homeBase,interests:profileForm.interests.split(',').map(x=>x.trim()).filter(Boolean),visitedDestinations:profileForm.visitedDestinations.split(',').map(x=>x.trim()).filter(Boolean),travelPace:profileForm.travelPace,budgetRange:profileForm.budgetRange})});saveSession(data.user,token);setNotice('Your profile is up to date.');}catch(error){setNotice(error.message);}finally{setBusy(false);}};
   const makeItinerary=async({title,destination,startDate,endDate,budget,stops})=>{if(!requireUser())return null;setBusy(true);try{const item=await api('/itineraries',{token,method:'POST',body:JSON.stringify({title,destination,startDate,endDate,budget,stops})});setItineraries(current=>[item,...current]);setNotice('Journey saved to My journeys.');return item;}catch(error){setNotice(error.message);return null;}finally{setBusy(false);}};
 
