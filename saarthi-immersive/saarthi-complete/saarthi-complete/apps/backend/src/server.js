@@ -22,6 +22,7 @@ import destinationRoutes from './routes/destinations.js';
 import postRoutes from './routes/posts.js';
 import itineraryRoutes from './routes/itineraries.js';
 import messageRoutes from './routes/messages.js';
+import userRoutes from './routes/users.js';
 
 // Models and utilities
 import Message from './models/Message.js';
@@ -141,6 +142,7 @@ app.use('/api/destinations', destinationRoutes);
 app.use('/api/posts', postRoutes);
 app.use('/api/itineraries', itineraryRoutes);
 app.use('/api/messages', messageRoutes);
+app.use('/api/users', userRoutes);
 
 // Socket.IO authentication
 io.use((socket, next) => {
