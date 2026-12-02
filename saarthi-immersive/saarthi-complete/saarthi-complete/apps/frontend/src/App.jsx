@@ -1,5 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {ArrowUpRight, Bookmark, CalendarDays, Check, ChevronLeft, ChevronRight, Compass, Heart, MapPin, Menu, Mountain, Route, Search, Sparkles, Users, X} from 'lucide-react';
+import {useLocation,useNavigate} from 'react-router-dom';
+import {ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, Compass, Heart, MapPin, Menu, Mountain, Route, Search, Sparkles, Users, X} from 'lucide-react';
 import {demoDestinations} from './destinations.js';
 
 const API_BASE=(import.meta.env.VITE_API_URL||`${window.location.protocol}//${window.location.hostname}:5000`).replace(/\/$/,'');
@@ -15,6 +16,16 @@ const emotionCards=[
   ['Wildlife & nature','Step into the living world','forest-retreat.mp4'],
   ['Hidden gems','The places worth keeping close','tropical-escape.mp4']
 ];
+const categorySlugs={'Adventure':'adventure','Peace & solitude':'peace','Mountains':'mountains','Culture & heritage':'heritage','Food & flavours':'food','Spirituality':'spirituality','Wildlife & nature':'wildlife','Hidden gems':'hidden-gems'};
+const categoryFromSlug=slug=>Object.entries(categorySlugs).find(([,value])=>value===slug)?.[0]||categories.find(value=>value.toLowerCase().replaceAll(' ','-')===slug)||'All interests';
+let playbackOwner=null,playbackPriority=-1;
+
+function MediaVideo({src,className='',active=true,muted=true,poster,priority=1,label='Video unavailable'}){
+  const ref=useRef(null),[visible,setVisible]=useState(false),[failed,setFailed]=useState(false);
+  useEffect(()=>{const video=ref.current;if(!video)return;const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting&&entry.intersectionRatio>=.25),{threshold:[0,.25,.5]});observer.observe(video);return()=>observer.disconnect();},[]);
+  useEffect(()=>{const video=ref.current;if(!video)return;video.muted=muted;if(!active||!visible){video.pause();if(playbackOwner===video){playbackOwner=null;playbackPriority=-1;}return;}if(playbackOwner&&playbackOwner!==video){if(playbackPriority>priority)return;playbackOwner.pause();}playbackOwner=video;playbackPriority=priority;video.play().catch(()=>{});return()=>{video.pause();if(playbackOwner===video){playbackOwner=null;playbackPriority=-1;}};},[active,visible,muted,priority,src]);
+  return <><video ref={ref} className={className} src={src} poster={poster} autoPlay muted={muted} loop playsInline preload="metadata" onError={()=>setFailed(true)} onCanPlay={()=>setFailed(false)}/>{failed&&<span className="video-fallback" aria-label={label}><Mountain size={22}/><small>{label}</small></span>}</>;
+}
 
 async function api(path,{token,...options}={}){
   const headers={'Content-Type':'application/json',...(options.headers||{})};
@@ -28,7 +39,9 @@ async function api(path,{token,...options}={}){
 }
 
 function App(){
-  const [view,setView]=useState('home'),[menuOpen,setMenuOpen]=useState(false),[modal,setModal]=useState(''),[detail,setDetail]=useState(null);
+  const navigate=useNavigate(),location=useLocation();
+  const initialRoute=location.pathname==='/discover'?'explore':({ '/':'home','/experiences':'experiences','/stories':'stories','/journeys':'journeys','/profile':'profile','/planner':'planner'}[location.pathname]|| (location.pathname.startsWith('/destinations/')?'destination':location.pathname.startsWith('/stories/')?'story':location.pathname.startsWith('/profiles/')?'creator':'home'));
+  const [view,setView]=useState(initialRoute),[menuOpen,setMenuOpen]=useState(false),[modal,setModal]=useState(''),[detail,setDetail]=useState(null);
   const [user,setUser]=useState(()=>{try{return JSON.parse(localStorage.getItem('saarthi_user')||'null')}catch{return null}});
   const [token,setToken]=useState(()=>localStorage.getItem('saarthi_access')||'');
   const [destinations,setDestinations]=useState([]),[posts,setPosts]=useState([]),[itineraries,setItineraries]=useState([]);
@@ -39,10 +52,17 @@ function App(){
   const [planner,setPlanner]=useState({destination:'Ladakh',days:'4',budget:'30000',style:'Slow and thoughtful',interests:'Culture, food and nature'}),[generated,setGenerated]=useState(null);
   const [journeyForm,setJourneyForm]=useState({title:'',destination:'',startDate:'',endDate:'',notes:''});
   const sessionRestoreStarted=useRef(false);
-  const videoRef=useRef(null),trackRef=useRef(null),composerRef=useRef(null);
+  const videoRef=useRef(null),trackRef=useRef(null),composerRef=useRef(null),dragRef=useRef(null),suppressCardClick=useRef(false);
 
   const saveSession=(nextUser,nextToken)=>{setUser(nextUser);setToken(nextToken);localStorage.setItem('saarthi_user',JSON.stringify(nextUser));localStorage.setItem('saarthi_access',nextToken);};
-  const setPage=(next)=>{setView(next);setMenuOpen(false);setNotice('');setDetail(null);window.scrollTo({top:0,behavior:'smooth'});};
+  const pathForPage={home:'/',explore:'/discover',experiences:'/experiences',stories:'/stories',journeys:'/journeys',profile:'/profile',planner:'/planner'};
+  const setPage=(next)=>{setView(next);setMenuOpen(false);setNotice('');setDetail(null);navigate(pathForPage[next]||'/');window.scrollTo({top:0,behavior:'smooth'});};
+  const discoverCategory=(label)=>{const slug=categorySlugs[label]||label.toLowerCase().replaceAll(' ','-');setCategory(label);setPage('explore');navigate(label==='All interests'?'/discover':`/discover?category=${encodeURIComponent(slug)}`);};
+  const openDestination=destination=>{if(suppressCardClick.current){suppressCardClick.current=false;return;}const slug=destination.slug||String(destination.name||'').toLowerCase().replaceAll(' ','-');setDetail(destination);setView('destination');navigate(`/destinations/${slug}`);setMenuOpen(false);window.scrollTo({top:0,behavior:'smooth'});};
+  const openStory=post=>{navigate(`/stories/${post._id}`);setView('story');window.scrollTo({top:0,behavior:'smooth'});};
+  const openCreator=author=>{if(!author?._id)return;setDetail(author);navigate(`/profiles/${author._id}`);setView('creator');window.scrollTo({top:0,behavior:'smooth'});};
+
+  useEffect(()=>{const path=location.pathname;const slug=path.startsWith('/destinations/')?decodeURIComponent(path.split('/')[2]):null;const storyId=path.startsWith('/stories/')?path.split('/')[2]:null;const creatorId=path.startsWith('/profiles/')?path.split('/')[2]:null;const routeView=path==='/discover'?'explore':({ '/':'home','/experiences':'experiences','/stories':'stories','/journeys':'journeys','/profile':'profile','/planner':'planner'}[path]|| (slug?'destination':storyId?'story':creatorId?'creator':'home'));setView(routeView);setMenuOpen(false);if(path==='/discover'){const querySlug=new URLSearchParams(location.search).get('category');setCategory(querySlug?categoryFromSlug(querySlug):'All interests');}if(slug){const known=[...destinations,...demoDestinations].find(d=>(d.slug||d.name.toLowerCase().replaceAll(' ','-'))===slug);if(known)setDetail(known);else api(`/destinations/${slug}`).then(setDetail).catch(error=>setNotice(error.message));}else if(storyId){api(`/posts/${storyId}`).then(setDetail).catch(error=>setNotice(error.message));}else if(creatorId){api(`/users/${creatorId}`).then(setDetail).catch(error=>setNotice(error.message));}else setDetail(null);},[location.pathname,location.search,destinations]);
 
   useEffect(()=>{
     if(sessionRestoreStarted.current)return;sessionRestoreStarted.current=true;
