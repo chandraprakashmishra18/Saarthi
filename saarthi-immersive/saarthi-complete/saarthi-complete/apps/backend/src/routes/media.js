@@ -10,7 +10,7 @@ const maxBytes=8*1024*1024;
 
 r.post('/',requireAuth,express.raw({type:'application/octet-stream',limit:'8mb'}),async(req,res,next)=>{
   try{
-    const contentType=String(req.get('content-type')||'').split(';')[0].toLowerCase();
+    const contentType=String(req.get('x-media-type')||'').split(';')[0].toLowerCase();
     if(!types.has(contentType))return res.status(415).json({message:'Upload a JPG, PNG, WebP, MP4 or WebM file.'});
     const data=req.body;
     if(!Buffer.isBuffer(data)||data.length===0)return res.status(400).json({message:'Choose a file to upload.'});
