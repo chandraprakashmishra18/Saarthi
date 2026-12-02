@@ -15,6 +15,10 @@ r.post('/:id/follow',requireAuth,async(req,res,next)=>{try{
   await user.save();
   res.json({following:!has,followers:await User.countDocuments({following:target._id})});
 }catch(e){next(e)}});
+r.get('/:id/following',requireAuth,async(req,res,next)=>{try{
+  const user=await User.findById(req.user.sub).select('following');
+  res.json({following:(user?.following||[]).some(id=>id.toString()===req.params.id)});
+}catch(e){next(e)}});
 r.get('/:id',async(req,res,next)=>{try{
   const user=await User.findById(req.params.id).select('name avatarUrl bio homeBase preferences.interests createdAt');
   if(!user)return res.status(404).json({message:'Traveller profile not found.'});
