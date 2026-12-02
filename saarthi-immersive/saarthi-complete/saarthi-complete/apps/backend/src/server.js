@@ -52,8 +52,21 @@ if (process.env.JWT_REFRESH_SECRET.length < 32) {
 }
 
 const PORT = Number(process.env.PORT) || 5000;
-const CLIENT_ORIGIN =
-  process.env.CLIENT_ORIGIN || 'http://localhost:5173';
+const configuredClientOrigins = (
+  process.env.CLIENT_ORIGINS || process.env.CLIENT_ORIGIN || 'http://localhost:5173'
+)
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+const CLIENT_ORIGINS = new Set(configuredClientOrigins);
+
+// Local development often uses both localhost and a LAN hostname. Keep the
+// configured origin explicit, while allowing the loopback frontend origins.
+if (process.env.NODE_ENV !== 'production') {
+  CLIENT_ORIGINS.add('http://localhost:5173');
+  CLIENT_ORIGINS.add('http://127.0.0.1:5173');
+}
+const isAllowedClientOrigin = (origin) => !origin || CLIENT_ORIGINS.has(origin);
 
 const app = express();
 const server = http.createServer(app);
@@ -61,7 +74,7 @@ const server = http.createServer(app);
 // Socket.IO
 const io = new Server(server, {
   cors: {
-    origin: CLIENT_ORIGIN,
+    origin: (origin, callback) => callback(null, isAllowedClientOrigin(origin)),
     credentials: true,
   },
 });
@@ -77,7 +90,10 @@ app.use(
 
 app.use(
   cors({
-    origin: CLIENT_ORIGIN,
+    origin: (origin, callback) => {
+      if (isAllowedClientOrigin(origin)) return callback(null, true);
+      return callback(new Error('Origin is not allowed by CORS'));
+    },
     credentials: true,
   })
 );
@@ -228,7 +244,7 @@ app.use((req, res) => {
 
 // Global error handler
 app.use((err, req, res, next) => {
-  console.error('API Error:', err);
+  console.error('API Error:', req.method, req.path, err.name);
 
   const statusCode = err.status || 500;
 
@@ -299,7 +315,7 @@ async function startServer() {
       console.log('     SAARTHI BACKEND STARTED');
       console.log('================================');
       console.log(`API Port: ${PORT}`);
-      console.log(`Client: ${CLIENT_ORIGIN}`);
+      console.log(`Clients: ${[...CLIENT_ORIGINS].join(', ')}`);
       console.log(`Database: ${mongoose.connection.name}`);
       console.log(`Health: http://localhost:${PORT}/api/health`);
       console.log('================================');

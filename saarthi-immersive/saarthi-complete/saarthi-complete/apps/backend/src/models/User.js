@@ -6,6 +6,7 @@ const UserSchema=new mongoose.Schema({
  roles:{type:[String],enum:['traveler','creator','guide','provider','admin'],default:['traveler']},
  avatarUrl:String,bio:{type:String,maxlength:500},homeBase:String,
  preferences:{interests:[String],travelPace:String,budgetRange:String},
+ savedDestinations:{type:[String],default:[]},
  refreshTokenHash:{type:String,select:false},isVerified:{type:Boolean,default:false}
 },{timestamps:true});
 export default mongoose.model('User',UserSchema);
