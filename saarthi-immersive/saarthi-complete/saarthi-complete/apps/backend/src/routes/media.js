@@ -15,6 +15,12 @@ r.post('/',requireAuth,express.raw({type:'application/octet-stream',limit:'8mb'}
     const data=req.body;
     if(!Buffer.isBuffer(data)||data.length===0)return res.status(400).json({message:'Choose a file to upload.'});
     if(data.length>maxBytes)return res.status(413).json({message:'Files must be 8 MB or smaller.'});
+    const signature=contentType==='image/jpeg'?data[0]===0xff&&data[1]===0xd8&&data[2]===0xff:
+      contentType==='image/png'?data.subarray(0,8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a])):
+      contentType==='image/webp'?data.toString('ascii',0,4)==='RIFF'&&data.toString('ascii',8,12)==='WEBP':
+      contentType==='video/mp4'?data.toString('ascii',4,8)==='ftyp':
+      data.subarray(0,4).equals(Buffer.from([0x1a,0x45,0xdf,0xa3]));
+    if(!signature)return res.status(415).json({message:'The file content does not match its media type.'});
     const media=await Media.create({owner:req.user.sub,contentType,data});
     res.status(201).json({id:media.id,contentType:media.contentType});
   }catch(error){next(error)}
