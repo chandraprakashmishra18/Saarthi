@@ -1,6 +1,5 @@
 
 import 'dotenv/config';
-import dns from 'node:dns';
 
 import express from 'express';
 import cors from 'cors';
@@ -13,113 +12,107 @@ import { Server } from 'socket.io';
 import cookieParser from 'cookie-parser';
 import jwt from 'jsonwebtoken';
 
+// Routes
 import authRoutes from './routes/auth.js';
 import destinationRoutes from './routes/destinations.js';
 import postRoutes from './routes/posts.js';
 import itineraryRoutes from './routes/itineraries.js';
 import messageRoutes from './routes/messages.js';
 
+// Models and utilities
 import Message from './models/Message.js';
 import { eventBus } from './utils/eventBus.js';
 
-// --------------------------------------------------
-// DNS CONFIGURATION
-// Temporary workaround for MongoDB Atlas SRV DNS
-// --------------------------------------------------
+// Validate environment variables
+const requiredEnv = [
+  'MONGODB_URI',
+  'JWT_ACCESS_SECRET',
+  'JWT_REFRESH_SECRET',
+];
 
-dns.setServers(['8.8.8.8', '8.8.4.4']);
+for (const key of requiredEnv) {
+  if (!process.env[key]) {
+    console.error(`Missing required environment variable: ${key}`);
+    process.exit(1);
+  }
+}
 
-// --------------------------------------------------
-// EXPRESS AND HTTP SERVER
-// --------------------------------------------------
+const PORT = Number(process.env.PORT) || 5000;
+const CLIENT_ORIGIN =
+  process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 
 const app = express();
 const server = http.createServer(app);
 
-const port = process.env.PORT || 5000;
-
-const origin =
-  process.env.CLIENT_ORIGIN || 'http://localhost:5173';
-
-// --------------------------------------------------
-// SOCKET.IO CONFIGURATION
-// --------------------------------------------------
-
+// Socket.IO configuration
 const io = new Server(server, {
   cors: {
-    origin,
-    credentials: true
-  }
+    origin: CLIENT_ORIGIN,
+    credentials: true,
+  },
 });
 
-// --------------------------------------------------
-// EVENT BUS
-// --------------------------------------------------
-
-eventBus.on('post:created', event => {
-  console.log('Domain event: post created', event.postId);
-});
-
-// --------------------------------------------------
-// SECURITY AND MIDDLEWARE
-// --------------------------------------------------
-
+// Security and middleware
 app.use(
   helmet({
     crossOriginResourcePolicy: {
-      policy: 'cross-origin'
-    }
+      policy: 'cross-origin',
+    },
   })
 );
 
 app.use(
   cors({
-    origin,
-    credentials: true
+    origin: CLIENT_ORIGIN,
+    credentials: true,
   })
 );
 
 app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(morgan('dev'));
 
+// API rate limiting
 app.use(
   '/api',
   rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 300
+    limit: 300,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: {
+      message: 'Too many requests. Please try again later.',
+    },
   })
 );
 
-// --------------------------------------------------
-// HEALTH CHECK
-// --------------------------------------------------
+// Domain events
+eventBus.on('post:created', (event) => {
+  console.log('Domain event: post created', event.postId);
+});
 
+// Health check
 app.get('/api/health', (req, res) => {
-  res.json({
-    ok: true,
+  const connected = mongoose.connection.readyState === 1;
+
+  res.status(connected ? 200 : 503).json({
+    ok: connected,
     service: 'saarthi-api',
-    database:
-      mongoose.connection.readyState === 1
-        ? 'connected'
-        : 'disconnected'
+    database: connected ? 'connected' : 'disconnected',
+    databaseName: connected ? mongoose.connection.name : null,
+    environment: process.env.NODE_ENV || 'development',
   });
 });
 
-// --------------------------------------------------
-// API ROUTES
-// --------------------------------------------------
-
+// API routes
 app.use('/api/auth', authRoutes);
 app.use('/api/destinations', destinationRoutes);
 app.use('/api/posts', postRoutes);
 app.use('/api/itineraries', itineraryRoutes);
 app.use('/api/messages', messageRoutes);
 
-// --------------------------------------------------
-// SOCKET.IO AUTHENTICATION
-// --------------------------------------------------
-
+// Socket.IO authentication
 io.use((socket, next) => {
   try {
     const token = socket.handshake.auth?.token;
@@ -128,116 +121,164 @@ io.use((socket, next) => {
       return next(new Error('Authentication required'));
     }
 
-    socket.user = jwt.verify(
+    const decoded = jwt.verify(
       token,
-      process.env.JWT_ACCESS_SECRET ||
-        process.env.JWT_SECRET ||
-        'dev-access-secret-change-me'
+      process.env.JWT_ACCESS_SECRET
     );
 
+    if (!decoded.sub) {
+      return next(new Error('Invalid access token'));
+    }
+
+    socket.user = decoded;
     next();
-  } catch {
-    next(new Error('Invalid access token'));
+  } catch (error) {
+    next(new Error('Invalid or expired access token'));
   }
 });
 
-// --------------------------------------------------
-// SOCKET.IO EVENTS
-// --------------------------------------------------
+// Socket.IO events
+io.on('connection', (socket) => {
+  console.log(`Authenticated socket connected: ${socket.id}`);
 
-io.on('connection', socket => {
-  console.log('Socket connected:', socket.id);
-
-  socket.on('conversation:join', id => {
-    if (typeof id === 'string' && id.length < 100) {
-      socket.join(id);
+  socket.on('conversation:join', (conversationId) => {
+    if (
+      typeof conversationId !== 'string' ||
+      conversationId.length === 0 ||
+      conversationId.length > 100
+    ) {
+      return;
     }
+
+    // TODO: Verify the authenticated user belongs to this
+    // conversation before allowing them to join its room.
+    socket.join(conversationId);
   });
 
-  socket.on('message:send', async payload => {
+  socket.on('message:send', async (payload) => {
     try {
-      const text = (payload?.text || '').trim();
+      const text =
+        typeof payload?.text === 'string'
+          ? payload.text.trim()
+          : '';
+
       const conversationId = payload?.conversationId;
 
       if (
         !text ||
         text.length > 2000 ||
         typeof conversationId !== 'string' ||
+        conversationId.length === 0 ||
         conversationId.length > 100
       ) {
+        socket.emit('message:error', {
+          message: 'Invalid message data.',
+        });
         return;
       }
 
       const message = await Message.create({
         conversationId,
         sender: socket.user.sub,
-        text
+        text,
       });
 
-      const populated = await message.populate(
+      const populatedMessage = await message.populate(
         'sender',
         'name'
       );
 
-      io.to(conversationId).emit('message:new', populated);
-
+      io.to(conversationId).emit(
+        'message:new',
+        populatedMessage
+      );
     } catch (error) {
-      console.error('Message error:', error);
+      console.error('Message sending failed:', error);
 
       socket.emit('message:error', {
-        message: 'Message could not be sent.'
+        message: 'Message could not be sent.',
       });
     }
   });
 
-  socket.on('disconnect', () => {
-    console.log('Socket disconnected:', socket.id);
+  socket.on('disconnect', (reason) => {
+    console.log(`Socket disconnected: ${reason}`);
   });
 });
 
-// --------------------------------------------------
-// GLOBAL ERROR HANDLER
-// --------------------------------------------------
+// Not found handler
+app.use((req, res) => {
+  res.status(404).json({
+    message: 'API endpoint not found.',
+  });
+});
 
+// Global error handler
 app.use((err, req, res, next) => {
-  console.error(err);
+  console.error('API Error:', err);
 
-  res.status(err.status || 500).json({
-    message: err.message || 'Internal server error'
+  const statusCode = err.status || 500;
+
+  res.status(statusCode).json({
+    message:
+      process.env.NODE_ENV === 'production'
+        ? 'Internal server error.'
+        : err.message || 'Internal server error.',
   });
 });
 
-// --------------------------------------------------
-// MONGODB ATLAS CONNECTION
-// --------------------------------------------------
-
+// MongoDB connection
 async function connectDatabase() {
-  if (!process.env.MONGODB_URI) {
-    console.error(
-      'MONGODB_URI is missing from environment variables'
-    );
-    return;
-  }
-
   try {
-    await mongoose.connect(process.env.MONGODB_URI);
+    await mongoose.connect(process.env.MONGODB_URI, {
+      serverSelectionTimeoutMS: 15000,
+      connectTimeoutMS: 15000,
+    });
 
     console.log('MongoDB Atlas connected successfully');
     console.log('Database:', mongoose.connection.name);
-
   } catch (error) {
     console.error(
       'MongoDB connection failed:',
       error.message
     );
+
+    throw error;
   }
 }
 
-// --------------------------------------------------
-// START SERVER
-// --------------------------------------------------
+// Graceful shutdown
+async function shutdown(signal) {
+  console.log(`${signal} received. Shutting down Saarthi API...`);
 
-server.listen(port, () => {
-  console.log(`Saarthi API listening on port ${port}`);
-  connectDatabase();
-});
+  server.close(async () => {
+    try {
+      await mongoose.disconnect();
+      console.log('MongoDB disconnected');
+      process.exit(0);
+    } catch (error) {
+      console.error('Shutdown error:', error);
+      process.exit(1);
+    }
+  });
+}
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+
+// Start application only after MongoDB connects
+async function startServer() {
+  try {
+    await connectDatabase();
+
+    server.listen(PORT, '0.0.0.0', () => {
+      console.log(`Saarthi API listening on port ${PORT}`);
+      console.log(`Health: http://localhost:${PORT}/api/health`);
+    });
+  } catch (error) {
+    console.error('Saarthi API startup failed:', error.message);
+    process.exit(1);
+  }
+}
+
+startServer();
