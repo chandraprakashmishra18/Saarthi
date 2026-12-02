@@ -7,6 +7,8 @@ const UserSchema=new mongoose.Schema({
  avatarUrl:String,bio:{type:String,maxlength:500},homeBase:String,
  preferences:{interests:[String],travelPace:String,budgetRange:String},
  savedDestinations:{type:[String],default:[]},
+ savedPosts:[{type:mongoose.Schema.Types.ObjectId,ref:'Post'}],
+ following:[{type:mongoose.Schema.Types.ObjectId,ref:'User'}],
  visitedDestinations:{type:[String],default:[]},
  refreshTokenHash:{type:String,select:false},isVerified:{type:Boolean,default:false}
 },{timestamps:true});
