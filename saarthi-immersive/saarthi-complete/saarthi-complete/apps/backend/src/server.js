@@ -11,7 +11,10 @@ import http from 'http';
 import { Server } from 'socket.io';
 import cookieParser from 'cookie-parser';
 import jwt from 'jsonwebtoken';
+import dns from 'node:dns';
 
+// Use public DNS resolvers for MongoDB Atlas SRV lookup
+dns.setServers(['8.8.8.8', '1.1.1.1']);
 // Routes
 import authRoutes from './routes/auth.js';
 import destinationRoutes from './routes/destinations.js';
