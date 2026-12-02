@@ -41,3 +41,6 @@ Before launch:
 See `docs/UNIT_MAPPING.md` and `docs/TESTING.md`. This build now includes working registration/login, refresh-token endpoint, current-user endpoint, protected itinerary CRUD, travel post CRUD/likes/comments, destination read APIs, and authenticated Socket.IO messaging with MongoDB persistence. It also includes MVC-style route/model separation, middleware, bcrypt, JWT, RBAC helper, MongoDB indexes and an EventEmitter utility.
 
 The browser UI is wired for signup/login, creating a text travel post, saving a trip and logout. The full social API and realtime messaging can be exercised using the API/socket test guide. This is a functional academic MVP, not a finished commercial marketplace: maps/route optimization, actual AI provider integration, payment settlement, media uploads, admin CMS UI and end-to-end tests remain future work.
+
+## Landscape video correction
+The five portrait-sourced clips have now been physically rotated clockwise and re-encoded as 1280x720 landscape MP4s. Original unmodified portrait sources are retained in `apps/frontend/public/media-originals/`. The frontend no longer applies CSS rotation to the hero video. Two supplied landscape clips are kept as supplied. See `docs/MEDIA_CATALOG.md`.
