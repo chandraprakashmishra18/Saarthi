@@ -3,7 +3,7 @@ const StopSchema=new mongoose.Schema({title:{type:String,required:true},location
 const ItinerarySchema=new mongoose.Schema({
  owner:{type:mongoose.Schema.Types.ObjectId,ref:'User',required:true,index:true},
  title:{type:String,required:true,maxlength:120},destination:{type:String,required:true},
- startDate:Date,endDate:Date,budget:{type:Number,min:0,default:0},visibility:{type:String,enum:['private','public'],default:'private'},
+ startDate:Date,endDate:Date,budget:{type:Number,min:0,default:0},estimatedCost:{type:Number,min:0,default:0},travelers:{type:Number,min:1,max:20,default:1},visibility:{type:String,enum:['private','public'],default:'private'},
  collaborators:[{type:mongoose.Schema.Types.ObjectId,ref:'User'}],stops:[StopSchema]
 },{timestamps:true});
 ItinerarySchema.index({owner:1,updatedAt:-1});
