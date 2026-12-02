@@ -41,3 +41,4 @@ export const videoUrl = filename => filename ? `/media/${filename}` : '';
 export const videoForDestination = slug => videoUrl(destinationVideos[slug]);
 export const videoMetadata = src => approvedVideos[String(src || '').split('/').pop().split('?')[0]] || null;
 export const imageForDestination = slug => destinationImages[slug] || null;
+export const imageForSource = src => Object.values(destinationImages).find(media => media.url === src) || null;
