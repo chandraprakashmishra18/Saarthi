@@ -106,6 +106,7 @@ function App(){
     api('/itineraries',{token}).then(setItineraries).catch(error=>setNotice(error.message));
   },[user?.id,token]);
   useEffect(()=>{if(!user||!token){setSavedPosts([]);return;}api('/posts/saved/mine',{token}).then(data=>setSavedPosts(data.map(post=>post._id))).catch(()=>{});},[user?.id,token]);
+  useEffect(()=>{if(view==='creator'&&user&&detail?.user?.id&&token){api(`/users/${detail.user.id}/following`,{token}).then(data=>setFollowingCreator(data.following)).catch(()=>setFollowingCreator(false));}else setFollowingCreator(false);},[view,detail?.user?.id,user?.id,token]);
 
   const regionOptions=useMemo(()=>['All regions',...new Set(destinations.map(d=>d.stateOrUT).filter(Boolean).sort())],[destinations]);
   const visibleDestinations=useMemo(()=>destinations.filter(d=>{
