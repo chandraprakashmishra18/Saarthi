@@ -37,7 +37,6 @@
 .destination-card,.emotion-card,.experience-tile,.story-card,.itinerary-card,.suggested-route-grid article,.discovery-more-grid article,.feature{position:relative;z-index:0;transform-origin:center center;transition:transform 350ms cubic-bezier(.22,1,.36,1),box-shadow 350ms ease}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.destination-card:hover,.destination-card:focus-within,.emotion-card:hover,.emotion-card:focus-visible,.experience-tile:hover,.experience-tile:focus-visible,.story-card:hover,.story-card:focus-within,.itinerary-card:hover,.itinerary-card:focus-within,.suggested-route-grid article:hover,.discovery-more-grid article:hover,.feature:hover{transform:translateY(-8px) scale(1.025);box-shadow:0 18px 38px #17231a26;z-index:2}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.destination-card,.emotion-card,.experience-tile,.story-card,.itinerary-card,.suggested-route-grid article,.discovery-more-grid article,.feature{transition:none}}
-.video-rotated-180{transform:none!important}
 .video-sound-control{position:absolute;z-index:5;right:14px;bottom:14px;display:flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid #ffffff86;border-radius:24px;background:#122019ba;color:#fff;font-size:10px;letter-spacing:.04em;backdrop-filter:blur(5px)}
 .video-sound-control:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .destination-media{display:block;width:100%;padding:0;text-align:left;position:relative}
@@ -56,6 +55,8 @@
 .primary-placement-copy h3{font-family:'Playfair Display',serif;font-weight:500;font-size:23px;margin:8px 0}
 .primary-placement-copy p{font-size:11px;line-height:1.7;color:#687268;min-height:38px}
 .primary-placement-copy .text-link{font-size:10px}
+.experience-open{display:flex;align-items:center;gap:6px;margin-top:9px;color:#fff;font-size:9px;letter-spacing:.08em;text-transform:uppercase}
+.emotion-card .experience-open{color:#fff}
 @media(max-width:900px){.primary-placement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.primary-placement-media{height:250px}}
 @media(max-width:620px){.primary-placements{padding-left:7vw;padding-right:7vw}.primary-placement-grid{grid-template-columns:1fr}.primary-placement-media{height:250px}.video-sound-control{right:10px;bottom:10px;padding:8px}.video-sound-control span{display:none}}
 @media(prefers-reduced-motion:reduce){.primary-placement{transition:none}}
