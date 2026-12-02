@@ -12,12 +12,12 @@ const emotionCards=[
   ['Peace & solitude','Find room to breathe','forest-retreat.mp4'],
   ['Mountains','Go where the air feels different','hero-ladakh.mp4'],
   ['Culture & heritage','Stories etched into places','table-stories.mp4'],
-  ['Food & flavours','Follow the taste of somewhere new','tropical-escape.mp4'],
-  ['Spirituality','Journeys that bring you closer','forest-retreat.mp4'],
-  ['Wildlife & nature','Step into the living world','forest-retreat.mp4'],
-  ['Hidden gems','The places worth keeping close','tropical-escape.mp4']
+  ['Food & flavours','Follow the taste of somewhere new',null],
+  ['Spirituality','Journeys that bring you closer',null],
+  ['Wildlife & nature','Step into the living world',null],
+  ['Hidden gems','The places worth keeping close',null]
 ];
-const categorySlugs={'Adventure':'adventure','Peace & solitude':'peace','Mountains':'mountains','Culture & heritage':'heritage','Food & flavours':'food','Spirituality':'spirituality','Wildlife & nature':'wildlife','Hidden gems':'hidden-gems'};
+const categorySlugs={'Adventure':'adventure','Peace & solitude':'peace','Mountains':'mountains','Culture & heritage':'heritage','Food & flavours':'food','Spirituality':'spirituality','Wildlife & nature':'wildlife','Nature':'wildlife','Hidden gems':'hidden-gems'};
 const categoryFromSlug=slug=>Object.entries(categorySlugs).find(([,value])=>value===slug)?.[0]||categories.find(value=>value.toLowerCase().replaceAll(' ','-')===slug)||'All interests';
 let playbackOwner=null,playbackPriority=-1;
 
@@ -126,7 +126,7 @@ function App(){
   const navItems=[['home','Home'],['explore','Explore India'],['experiences','Experiences'],['stories','Stories']];
   const nav=<header className={`nav ${view==='home'?'':'nav-solid'}`}>
     <button className="brand" onClick={()=>setPage('home')}><span className="brand-mark">S</span> SAARTHI</button>
-    <nav className={menuOpen?'open':''}>{navItems.map(([id,label])=><button key={id} className={view===id?'active':''} onClick={()=>setPage(id)}>{label}</button>)}<button onClick={()=>user?setPage('journeys'):openAuth('Login')}>My journeys</button></nav>
+    <nav className={menuOpen?'open':''}>{navItems.map(([id,label])=><button key={id} className={view===id?'active':''} onClick={()=>setPage(id)}>{label}</button>)}<button onClick={()=>user?setPage('stories'):openAuth('Login')}>Create</button><button onClick={()=>user?setPage('journeys'):openAuth('Login')}>My journeys</button></nav>
     <div className="nav-actions">{user?<><button className="login" onClick={()=>setPage('profile')}>{user.name.split(' ')[0]}</button><button className="nav-cta" onClick={logout}>Log out</button></>:<><button className="login" onClick={()=>openAuth('Login')}>Log in</button><button className="nav-cta" onClick={()=>openAuth('Sign up')}>Join Saarthi <ArrowUpRight size={15}/></button></>}<button className="mobile-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Toggle menu"><Menu/></button></div>
   </header>;
 
@@ -148,7 +148,7 @@ function App(){
     {destinations===demoDestinations&&<p className="data-note">This starter guide appears because there are no published destinations in the database yet. Save a place to your account or add published destinations through the existing admin API.</p>}
   </main>;
 
-  const experiencesView=<main className="inner-page"><section className="page-heading"><p className="section-kicker">TRAVEL YOUR WAY</p><h1>Start with<br/><em>a feeling.</em></h1><p>Choose an interest to discover destinations and ideas already in the Saarthi guide.</p></section><section className="experience-grid">{emotionCards.map(([name,copy,video])=><button className="experience-tile" key={name} onClick={()=>discoverCategory(name)}><MediaVideo src={media+video} muted className="experience-video" active={view==='experiences'} label={`${name} video unavailable`}/><span className="experience-shade"/><span className="experience-copy"><small>EXPLORE BY FEELING</small><strong>{name}</strong><span>{copy}</span></span><ArrowUpRight className="experience-arrow"/></button>)}</section><section className="category-strip"><h2>Ideas for the way you travel</h2><div>{categories.map(c=><button key={c} onClick={()=>discoverCategory(c)}>{c}<ArrowUpRight size={14}/></button>)}</div></section></main>;
+  const experiencesView=<main className="inner-page"><section className="page-heading"><p className="section-kicker">TRAVEL YOUR WAY</p><h1>Start with<br/><em>a feeling.</em></h1><p>Choose an interest to discover destinations and ideas already in the Saarthi guide.</p></section><section className="experience-grid">{emotionCards.map(([name,copy,video])=><button className="experience-tile" key={name} onClick={()=>discoverCategory(name)}>{video?<MediaVideo src={media+video} muted className="experience-video" active={view==='experiences'} label={`${name} video unavailable`}/>:<span className="experience-placeholder"><Compass size={25}/><small>{name} · SAARTHI GUIDE</small></span>}<span className="experience-shade"/><span className="experience-copy"><small>EXPLORE BY FEELING</small><strong>{name}</strong><span>{copy}</span></span><ArrowUpRight className="experience-arrow"/></button>)}</section><section className="category-strip"><h2>Ideas for the way you travel</h2><div>{categories.map(c=><button key={c} onClick={()=>discoverCategory(c)}>{c}<ArrowUpRight size={14}/></button>)}</div></section></main>;
 
   const storiesView=<main className="inner-page"><section className="page-heading"><p className="section-kicker">TRAVEL, THROUGH YOUR EYES</p><h1>Real journeys.<br/><em>Personal stories.</em></h1><p>Share a short travel note or find a new perspective in the community.</p></section>
     {user?<form className="composer" onSubmit={createPost} ref={composerRef}><div className="composer-heading"><span className="brand-mark">{user.name[0]?.toUpperCase()}</span><div><strong>Write a travel note</strong><small>Posting as {user.name}</small></div></div><textarea required maxLength="2000" value={postForm.caption} onChange={e=>setPostForm({...postForm,caption:e.target.value})} placeholder="What stayed with you from the journey?"/><div className="composer-actions"><input value={postForm.location} onChange={e=>setPostForm({...postForm,location:e.target.value})} placeholder="Add a destination"/><button className="dark-btn" disabled={busy}>{busy?'Publishing…':'Share note'} <ArrowUpRight size={15}/></button></div><p className="upload-note">Text posts are ready. Image uploads are not configured in this project yet.</p></form>:<div className="join-story"><p>Have a moment worth remembering?</p><button className="dark-btn" onClick={()=>openAuth('Sign up')}>Join Saarthi to share <ArrowUpRight size={15}/></button></div>}
