@@ -23,6 +23,7 @@ import postRoutes from './routes/posts.js';
 import itineraryRoutes from './routes/itineraries.js';
 import messageRoutes from './routes/messages.js';
 import userRoutes from './routes/users.js';
+import mediaRoutes from './routes/media.js';
 
 // Models and utilities
 import Message from './models/Message.js';
@@ -140,6 +141,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/destinations', destinationRoutes);
 app.use('/api/posts', postRoutes);
+app.use('/api/media', mediaRoutes);
 app.use('/api/itineraries', itineraryRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/users', userRoutes);
