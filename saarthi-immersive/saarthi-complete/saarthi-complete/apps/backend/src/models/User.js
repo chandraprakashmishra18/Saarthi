@@ -7,6 +7,7 @@ const UserSchema=new mongoose.Schema({
  avatarUrl:String,bio:{type:String,maxlength:500},homeBase:String,
  preferences:{interests:[String],travelPace:String,budgetRange:String},
  savedDestinations:{type:[String],default:[]},
+ visitedDestinations:{type:[String],default:[]},
  refreshTokenHash:{type:String,select:false},isVerified:{type:Boolean,default:false}
 },{timestamps:true});
 export default mongoose.model('User',UserSchema);
