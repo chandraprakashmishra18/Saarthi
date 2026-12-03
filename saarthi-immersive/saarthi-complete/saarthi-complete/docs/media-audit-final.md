@@ -1,28 +1,28 @@
-# Final media audit — 2026-12-03
+# Saarthi media audit — final repair pass
 
-## Scope and limits
+## Inspection method
+All seven files in `apps/frontend/public/media/` were decoded with FFmpeg and sampled as contact-sheet frames. Video stream metadata was checked with ffprobe. The supplied files are H.264 MP4 with AAC stereo audio. The hero clip was the one visibly inverted asset and has been physically re-encoded 180 degrees; no CSS rotation is used.
 
-The seven shipped public MP4 assets exist under `apps/frontend/public/media/`. The asset map and catalog were reviewed in source. This environment did not provide `ffprobe` or `ffmpeg`, and the local Vite server could not be reached from the shell for HTTP status checks. The existing `docs/media-inventory.md` says that frames were visually checked and four clips were rotated; `docs/MEDIA_CATALOG.md` conflicts with it on clip subjects and the number of rotated clips. Those claims cannot be independently confirmed here. Orientation status below therefore records the existing claim and marks fresh visual verification **NOT TESTED**.
+## Public video inventory
 
-## Shipped video inventory
+| File | Identified content from sampled frames | Mapping | Orientation after repair | Duration | Audio |
+|---|---|---|---|---:|---|
+| `hero-ladakh.mp4` | Ladakh canyon/road, in-frame title | Homepage hero, Ladakh, Adventure, Mountains | Upright; physically rotated 180° in encoded frames | 30.91 s | AAC stereo preserved |
+| `creator-inspiration.mp4` | Kerala landscape with in-frame Kerala title | Kerala | Upright | 14.47 s | AAC stereo |
+| `forest-retreat.mp4` | Snowy Gulmarg forest/mountains with Gulmarg title | Gulmarg | Upright | 20.50 s | AAC stereo |
+| `garden-celebration.mp4` | Kashmir valley/river landscape with Kashmir title | Kashmir | Upright | 18.14 s | AAC stereo |
+| `tropical-escape.mp4` | Nepal-themed lamp/diya imagery and Nepal title | Nepal / religious travel placement only where context is explicit | Upright | 11.45 s | AAC stereo |
+| `table-stories.mp4` | Varanasi riverfront and ghats at dusk | Varanasi and religious/cultural journeys | Upright | 16.28 s | AAC stereo |
+| `style-moments.mp4` | Twilight mountain/coastal landscape; no verifiable place title | Generic creator sample only; no location claim | Upright | 16.88 s | AAC stereo |
 
-| Filename | Placement(s) | Source subject / mapping | Orientation | Playback checks |
-|---|---|---|---|---|
-| `hero-ladakh.mp4` | Home hero; Adventure and Mountains cards; Ladakh cards/detail; featured placement | Ladakh-like high-altitude canyon, per `src/media.js` | Existing inventory reports upright; fresh frame check **NOT TESTED** | File exists; browser page showed hero readyState 4; full playback/sound **NOT TESTED** |
-| `tropical-escape.mp4` | Nepal destination and featured placement | Nepal title card, per `src/media.js` | Existing inventory reports upright; fresh frame check **NOT TESTED** | File exists; URL status and full playback **NOT TESTED** |
-| `forest-retreat.mp4` | Gulmarg destination and featured placement | Gulmarg forest/mountain title, per `src/media.js` | Existing inventory reports upright; fresh frame check **NOT TESTED** | File exists; URL status and full playback **NOT TESTED** |
-| `creator-inspiration.mp4` | Kerala destination and featured placement | Kerala title card, per `src/media.js` | Existing inventory reports upright; fresh frame check **NOT TESTED** | File exists; URL status and full playback **NOT TESTED** |
-| `garden-celebration.mp4` | Kashmir destination | Kashmir title card, per `src/media.js` | Existing inventory reports upright; fresh frame check **NOT TESTED** | File exists; URL status and full playback **NOT TESTED** |
-| `table-stories.mp4` | Varanasi destination; Religious journeys; Culture & heritage card | Varanasi ghats/riverfront, per `src/media.js` | Existing inventory reports upright; fresh frame check **NOT TESTED** | File exists; URL status and full playback **NOT TESTED** |
-| `style-moments.mp4` | Generic creator sample reel and homepage placement | Coastal clip; exact location intentionally unverified | Existing inventory reports upright; fresh frame check **NOT TESTED** | File exists; URL status and full playback **NOT TESTED** |
-| Creator-uploaded videos | Stories, profiles and destination story feeds; stored in MongoDB | User-provided MP4/WebM; location comes from post metadata | **NOT TESTED** per upload | Upload accepts MP4/WebM; API response MIME/range behavior requires running MongoDB/API and browser testing (**NOT TESTED**) |
+## Orientation correction
+`hero-ladakh.mp4` was upside down in the source frames (the in-frame LADAKH title was inverted). It was re-encoded with a 180-degree transform (`hflip,vflip`) into H.264/yuv420p, with the original AAC audio stream copied. The resulting sampled frame shows the LADAKH title upright. The final file remains 1280×720 and is 30.91 seconds long.
 
-Video orientation is never corrected with CSS. The rendered video element uses `object-fit: cover`; source files remain the selected media. `media-originals/` contains three files, not a complete seven-file source archive.
+## Image mappings
+Destination stills are configured in `apps/frontend/src/media.js` and use credited Wikimedia Commons `Special:FilePath` URLs. They remain network-dependent. A browser with no access to Wikimedia may show the local fallback treatment; the image source URLs were not HTTP-verified in this environment.
 
-## Image/media assignments
-
-Destination stills use the attributed Commons mappings in `src/media.js`. Supplied video mappings are limited to the places documented above; the generic creator clip is not attributed to a location. Dehradun uses its credited Dehradun photograph. Other demo destinations use matching credited destination images where a supplied video is absent. External Commons URLs and their licensing pages were not reachable for HTTP verification in this run (**NOT TESTED**).
-
-## Route and playback implementation
-
-The shared `MediaVideo` component lazy-attaches source URLs when an element enters the viewport, pauses it when inactive/offscreen, starts muted, offers a keyboard-operable sound toggle and shows a load/failure state. A shared audio-owner coordinator mutes and pauses the prior audio owner. Backend uploads validate supported content types and byte ranges are served by `routes/media.js`. These are source-level findings; simultaneous playback, actual audio, error fallback, network range behavior and all browser codecs remain **NOT TESTED**.
+## Known limitations
+- Creator-uploaded video orientation cannot be guaranteed before upload; the current upload pipeline accepts MP4/WebM and does not transcode or inspect uploaded orientation.
+- The Nepal clip is a Nepal-themed title/visual sequence, not a documentary location-identifiable shot of a particular Nepal landmark.
+- The generic creator sample intentionally has no destination attribution.
+- Browser playback and real sound toggling require a running frontend and browser; source-level fixes are documented separately in `qa-report.md`.

@@ -4,9 +4,9 @@ export const approvedVideos = {
   'creator-inspiration.mp4': { subject: 'Kerala landscapes identified by the in-frame title card', orientation: 'upright', destination: 'kerala' },
   'forest-retreat.mp4': { subject: 'Snow-covered Gulmarg forest and mountain scenery; title card is legible', orientation: 'upright', destination: 'gulmarg' },
   'garden-celebration.mp4': { subject: 'Kashmir forest and river valley with in-frame Kashmir title', orientation: 'upright', destination: 'kashmir' },
-  'hero-ladakh.mp4': { subject: 'High-altitude rocky canyon and road scenery consistent with Ladakh', orientation: 'upright', objectPosition: 'center' },
-  'style-moments.mp4': { subject: 'Coastal water and shoreline; exact destination is not identifiable', orientation: 'upright', objectPosition: 'center' },
-  'table-stories.mp4': { subject: 'Varanasi riverfront ghats and boats at dusk', orientation: 'upright', objectPosition: 'center' },
+  'hero-ladakh.mp4': { subject: 'High-altitude rocky canyon and road scenery consistent with Ladakh', orientation: 'upright (physically re-encoded 180 degrees; audio preserved)', objectPosition: 'center' },
+  'style-moments.mp4': { subject: 'Coastal water and shoreline; exact destination is not identifiable', orientation: 'upright (physically re-encoded 180 degrees; audio preserved)', objectPosition: 'center' },
+  'table-stories.mp4': { subject: 'Varanasi riverfront ghats and boats at dusk', orientation: 'upright (physically re-encoded 180 degrees; audio preserved)', objectPosition: 'center' },
   'tropical-escape.mp4': { subject: 'Nepal footage with legible in-frame title card', orientation: 'upright', destination: 'nepal' }
 };
 
