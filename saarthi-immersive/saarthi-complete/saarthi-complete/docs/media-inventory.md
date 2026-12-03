@@ -16,7 +16,7 @@ The four re-encoded clips retain their original durations, 1280×720 dimensions,
 
 ## Destination coverage
 
-Eight featured placements are shown on the home page: creator sample (`style-moments.mp4`), Dehradun (photo), religious journeys (Varanasi clip), Nepal (clip), Varanasi (clip), Ladakh (clip), Gulmarg (clip), and Kerala (clip). Kashmir footage is mapped to its destination detail page. Dehradun has no matching supplied video and uses a credited image fallback. Destination stills retain Wikimedia Commons source links and creator/license credits.
+Eight featured placements are shown on the home page: creator sample (`style-moments.mp4`), Dehradun (photo), religious journeys (Varanasi clip), Nepal (clip), Varanasi (clip), Ladakh (clip), Gulmarg (clip), and Kerala (clip). Kashmir footage is mapped to its destination detail page. Dehradun has no matching supplied video and uses a credited image fallback. Kashmir, Arunachal Pradesh, and Spiti Valley now also have credited Commons image fallbacks. Destination stills retain Wikimedia Commons source links and creator/license credits.
 
 ## Playback and framing
 

@@ -32,12 +32,15 @@ export const destinationImages = {
   'himachal-pradesh': commonsImage('Kullu valley.jpg', 'Abirami Narayanan', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Kullu_valley.jpg'),
   varanasi: commonsImage('Varanasi ganga.jpg', 'Prashant Kharote', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Varanasi_ganga.jpg'),
   gulmarg: commonsImage('Snowy forest trail, Gulmarg.jpg', 'Junaidakhter', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Snowy_forest_trail,_Gulmarg.jpg'),
+  kashmir: commonsImage('Kashmir valley in India.jpg', 'Kriti.kuhoo', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Kashmir_valley_in_India.jpg'),
   ladakh: commonsImage('Ladakh Monastery.jpg', 'Michael Hardy / snotch', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Ladakh_Monastery.jpg'),
   rajasthan: commonsImage('Rajasthan Fort.jpg', 'Mantragayatri', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Rajasthan_Fort.jpg'),
   kerala: commonsImage('Kerala backwaters, Houseboat, Cruise, India.jpg', 'Vyacheslav Argenberg', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Kerala_backwaters,_Houseboat,_Cruise,_India.jpg'),
   goa: commonsImage('Beach@goa.jpg', 'Shobhit963', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Beach@goa.jpg'),
   sikkim: commonsImage('Enchey Monastery - Gangtok - Sikkim - India.jpg', 'Wingedtree', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Enchey_Monastery_-_Gangtok_-_Sikkim_-_India.jpg'),
   meghalaya: commonsImage('Living-Root-Bridge.jpg', 'Eurich B Nongsteng', 'CC0', 'https://commons.wikimedia.org/wiki/File:Living-Root-Bridge.jpg'),
+  'arunachal-pradesh': commonsImage('Landscape as seen Sela Pass, Tawang Dist, Arunachal Pradesh.jpg', '© Kingshuk Mondal', 'CC BY 4.0 via Wikimedia Commons', 'https://commons.wikimedia.org/wiki/File:Landscape_as_seen_Sela_Pass,_Tawang_Dist,_Arunachal_Pradesh.jpg'),
+  'spiti-valley': commonsImage('Spiti Valley Landscape.jpg', 'Adityamendiratta', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Spiti_Valley_Landscape.jpg'),
   nepal: commonsImage('Kathmandu,Nepal.jpg', 'Regmis680', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Kathmandu,Nepal.jpg'),
   dehradun: commonsImage('Dehradun from Mussoorie.jpg', 'Varunpai11', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Dehradun_from_Mussoorie.jpg')
 };
