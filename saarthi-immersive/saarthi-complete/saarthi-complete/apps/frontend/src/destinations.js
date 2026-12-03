@@ -17,3 +17,21 @@ export const demoDestinations = [
   {name:'Spiti Valley',slug:'spiti-valley',stateOrUT:'Himachal Pradesh',description:'A high-desert valley of stark ridgelines and small settlements; plan for altitude, road conditions and extra time.',bestTimeToVisit:'June–September',attractions:['Key Monastery','Langza','Pin Valley'],emotions:['Adventure','Mountains','Peace & solitude'],tags:['Trekking','Hidden gems','Nature'],experiences:['Explore a village on foot','Visit a monastery respectfully','Take a high-altitude day walk']},
   {name:'Varanasi',slug:'varanasi',stateOrUT:'Uttar Pradesh',description:'Ancient lanes, river rituals and a deep food culture make Varanasi a place to observe with care and curiosity.',bestTimeToVisit:'October–March',attractions:['Assi Ghat','Old city lanes','Sarnath'],emotions:['Spirituality','Culture & heritage','Food & flavours'],tags:['Spiritual journeys','Culture and heritage','Food'],experiences:['Take an early riverside walk','Explore a historic lane','Taste a local breakfast']}
 ];
+
+export const destinationGuides = {
+  dehradun:{hiddenGems:['Malsi forest-edge paths','Old Paltan Bazaar lanes'],localFood:['Bun tikki','Garhwali thali'],story:'A foothill city day between forest air and old market lanes.'},
+  nepal:{hiddenGems:['Patan backstreets','Boudhanath at a quieter hour'],localFood:['Dal bhat','Sel roti'],story:'A Kathmandu Valley heritage walk with time for neighbourhood pauses.'},
+  uttarakhand:{hiddenGems:['Lansdowne forest paths','Kausani sunrise viewpoints'],localFood:['Kafuli','Aloo ke gutke'],story:'Follow river towns and forest trails at a measured pace.'},
+  'himachal-pradesh':{hiddenGems:['Jibhi village lanes','Barot valley'],localFood:['Siddu','Dham'],story:'A slower route through cedar villages and valley markets.'},
+  gulmarg:{hiddenGems:['Drung waterfall in season','Tangmarg forest road'],localFood:['Kashmiri haakh','Kahwa'],story:'A snow-country walk through pine forest and open meadow.'},
+  ladakh:{hiddenGems:['Alchi village lanes','Basgo ruins'],localFood:['Skyu','Thukpa'],story:'A high-altitude day with time to acclimatise between old settlements.'},
+  kashmir:{hiddenGems:['Verinag garden','Old Srinagar neighbourhood walks'],localFood:['Kashmiri wazwan','Kahwa'],story:'A lakeside and garden day shaped by local hosts.'},
+  rajasthan:{hiddenGems:['Bundi stepwells','Shekhawati painted havelis'],localFood:['Dal baati churma','Ghevar'],story:'A heritage walk through courtyards, crafts and evening light.'},
+  kerala:{hiddenGems:['Kumbalangi village','Kuttanad canal-side paths'],localFood:['Appam and stew','Puttu and kadala'],story:'A backwater morning followed by a slow coastal neighbourhood walk.'},
+  goa:{hiddenGems:['Chorao island lanes','Fontainhas side streets'],localFood:['Goan fish curry','Bebinca'],story:'A heritage-quarter stroll and an unhurried beach afternoon.'},
+  sikkim:{hiddenGems:['Rumtek village lanes','Ravangla forest paths'],localFood:['Momos','Thukpa'],story:'A monastery trail with mountain-market stops.'},
+  meghalaya:{hiddenGems:['Mawlyngbna trails','Laitlum canyon viewpoints'],localFood:['Jadoh','Tungrymbai'],story:'A community-guided path through rain-shaped hills.'},
+  'arunachal-pradesh':{hiddenGems:['Dirang village','Sangti Valley'],localFood:['Thukpa','Local smoked meat dishes'],story:'A prepared valley journey with local guidance and extra travel time.'},
+  'spiti-valley':{hiddenGems:['Dhankar village paths','Pin Valley settlements'],localFood:['Chilra','Thukpa'],story:'A high-desert route paced for altitude and changing road conditions.'},
+  varanasi:{hiddenGems:['Lanes around Assi before sunrise','Sarnath museum and gardens'],localFood:['Kachori sabzi','Tamatar chaat'],story:'A respectful riverfront walk and an evening view of the ghats.'}
+};

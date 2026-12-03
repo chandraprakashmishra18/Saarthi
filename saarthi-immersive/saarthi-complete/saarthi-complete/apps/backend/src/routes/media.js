@@ -32,8 +32,17 @@ r.get('/:id',async(req,res,next)=>{
     const media=await Media.findById(req.params.id).select('contentType data');
     if(!media||!await Post.exists({mediaUrl:`/api/media/${media.id}`}))return res.status(404).end();
     res.set('Content-Type',media.contentType);
-    res.set('Content-Length',String(media.data.length));
+    res.set('Accept-Ranges','bytes');
     res.set('Cache-Control','public, max-age=3600');
+    const range=req.headers.range;
+    const match=range&&/^bytes=(\d*)-(\d*)$/.exec(range);
+    if(match){
+      const start=match[1]?Number(match[1]):0,end=match[2]?Math.min(Number(match[2]),media.data.length-1):media.data.length-1;
+      if(start>end||start>=media.data.length)return res.status(416).set('Content-Range',`bytes */${media.data.length}`).end();
+      res.status(206).set('Content-Range',`bytes ${start}-${end}/${media.data.length}`).set('Content-Length',String(end-start+1));
+      return res.send(media.data.subarray(start,end+1));
+    }
+    res.set('Content-Length',String(media.data.length));
     res.send(media.data);
   }catch(error){next(error)}
 });

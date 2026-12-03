@@ -1,33 +1,23 @@
 # Saarthi media inventory
 
-Inventory from the media shipped in `apps/frontend/public` and visual inspection of each local MP4 in the browser on 2026-12-03. No image files were present in the frontend public directory. All public clips showed moving frames in the browser and are served as MP4. MP4 track dimensions and rotation matrices were read from the container metadata; the public clip frames whose title cards appear inverted have no rotation metadata, so their 180° correction is applied per asset in the central frontend map.
+Inventory from decoded media frames and file inspection on 2026-12-03. All seven public clips are landscape MP4 files. The four inverted clips have been physically re-encoded with a 180-degree frame transform; no CSS rotation is used. Each re-encode keeps the original AAC audio stream by copying it unchanged.
 
 | Asset | Type / dimensions | Visual subject from frames | Destination mapping | Orientation / playback |
 | --- | --- | --- | --- | --- |
-| `hero-ladakh.mp4` | MP4, 1280×720, 16:9 | High-altitude rocky canyon and road | Ladakh; homepage hero, Adventure and Mountains | Upright; played in browser |
-| `tropical-escape.mp4` | MP4, 1280×720, 16:9 | Mountain landscape and prayer flags; title says Ladakh | Ladakh alternate footage; not used for destination cards | 180° frame correction; played in browser |
-| `forest-retreat.mp4` | MP4, 1280×720, 16:9 | Snow-covered mountain forest; title says Gulmarg | Gulmarg; Peace and solitude | 180° frame correction; played in browser |
-| `creator-inspiration.mp4` | MP4, 1280×720, 16:9 | Aerial tropical beach and palm-lined road; exact location is not identifiable | Unmapped; used only as a general story feature | 180° frame correction; played in browser |
-| `table-stories.mp4` | MP4, 736×414, ~16:9 | Varanasi ghats, riverfront and boats at dusk | Varanasi; Culture and heritage | Upright; played in browser |
-| `style-moments.mp4` | MP4, 702×396, ~16:9 | Coastal water and shoreline; exact location not identifiable | Unmapped; no destination claims | Upright; played in browser |
-| `garden-celebration.mp4` | MP4, 1280×720, 16:9 | Aerial forest and river; exact location not identifiable | Unmapped; no destination claims | 180° frame correction; played in browser |
+| `hero-ladakh.mp4` | MP4, 1280×720, 16:9 | High-altitude rocky canyon and road | Ladakh; homepage hero and matching destination | Upright; H.264/AAC |
+| `tropical-escape.mp4` | MP4, 1280×720, 16:9 | Nepal footage with legible title card | Nepal; featured placement and destination | Physically re-encoded upright; H.264/AAC |
+| `forest-retreat.mp4` | MP4, 1280×720, 16:9 | Snow-covered mountain forest; title says Gulmarg | Gulmarg; featured placement and destination | Physically re-encoded upright; H.264/AAC |
+| `creator-inspiration.mp4` | MP4, 1280×720, 16:9 | Kerala landscapes; title card identifies Kerala | Kerala; featured placement and destination | Physically re-encoded upright; H.264/AAC |
+| `garden-celebration.mp4` | MP4, 1280×720, 16:9 | Kashmir forest and river valley with title | Kashmir destination page | Physically re-encoded upright; H.264/AAC |
+| `table-stories.mp4` | MP4, 736×414, ~16:9 | Varanasi ghats, riverfront and boats at dusk | Varanasi; religious journeys | Upright; H.264/AAC |
+| `style-moments.mp4` | MP4, 702×396, ~16:9 | Coastal water and shoreline; exact location not identifiable | Creator sample only; location explicitly unverified | Upright; H.264/AAC |
 
-## Original source files
-
-`apps/frontend/public/media-originals/` contains these portrait MP4s (720×1280, 9:16, zero-degree track rotation metadata):
-
-| Asset | Visual subject from decoded frames | Orientation / playback |
-| --- | --- | --- |
-| `hero-ladakh.mp4` | High-altitude canyon, road and settlement scenery | Portrait framing; frame decoded in browser |
-| `forest-retreat.mp4` | Gulmarg snow forest and mountain title card | Source title reads sideways in portrait; frame decoded in browser |
-| `tropical-escape.mp4` | Ladakh mountain trail and yak caravan | Source frame reads sideways in portrait; played in browser |
-
-These sources are not used by the frontend; the public landscape versions are used. The originals remained unchanged.
+The four re-encoded clips retain their original durations, 1280×720 dimensions, and 44.1 kHz stereo AAC tracks. Frame grabs were visually inspected after re-encoding. The re-encoded H.264 video uses CRF 19, medium preset, and yuv420p. The original public binaries are kept in the local temporary backup `saarthi-original-media-backup` for rollback and are not part of the app build.
 
 ## Destination coverage
 
-Verified local footage is mapped centrally in `apps/frontend/src/media.js` for Ladakh, Gulmarg, and Varanasi. Kashmir, Kerala, Manali, Rishikesh, Jaipur, Goa, Uttarakhand, and the remaining demo destinations have no verified matching local asset and therefore show the branded destination fallback. The coastal, forest-river, and generic landscape clips remain unassigned rather than being presented as locations they do not identify. MongoDB `heroMediaUrl` values are ignored until their footage is individually reviewed; this prevents stale or incorrect database URLs from leaking into cards.
+Eight featured placements are shown on the home page: creator sample (`style-moments.mp4`), Dehradun (photo), religious journeys (Varanasi clip), Nepal (clip), Varanasi (clip), Ladakh (clip), Gulmarg (clip), and Kerala (clip). Kashmir footage is mapped to its destination detail page. Dehradun has no matching supplied video and uses a credited image fallback. Destination stills retain Wikimedia Commons source links and creator/license credits.
 
 ## Playback and framing
 
-All public videos use `object-fit: cover` in their existing media containers. Their object positions are configured per file in `media.js`. Video `src` values are attached only after the element reaches the viewport (except the active hero/detail priority clips); IntersectionObserver pauses offscreen playback. No videos or source files were downloaded or re-encoded as part of this audit.
+Videos use `object-fit: cover`; `src` values are attached only after the element reaches the viewport (except priority clips). IntersectionObserver pauses offscreen playback. Rendered videos use the shared accessible sound control, start muted, and participate in a single-audio-owner coordinator. Missing destination video uses its destination image fallback.
