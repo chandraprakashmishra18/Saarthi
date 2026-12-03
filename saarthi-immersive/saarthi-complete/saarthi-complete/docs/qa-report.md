@@ -97,3 +97,35 @@ Updated `apps/frontend/src/App.jsx` only. Authentication API calls now have a 15
 | Existing MongoDB records and `.env` | **PRESERVED** | No record operation was performed; `.env` was not read or modified. |
 
 **Root cause statement:** the reproduced code defect is an unbounded auth request wait, which explains how `busy` can remain true forever when the request or response body never settles. The immediate reproducible infrastructure blocker here is Atlas connection failure before API startup. The exact pending stage of the originally reported browser request and successful end-to-end registration remain unverified until the configured Atlas network access permits this backend to connect.
+
+## Steller-inspired map integration — 2026-12-03
+
+The brief named `Saarthi-steller-inspired-enhanced.zip`, but the archive was not present in the project, the attachment directory, `C:\Saarthi`, Downloads or Desktop. No source archive comparison/extraction could be performed; the requested features were implemented from the brief in the existing project. Authentication and backend/media files were left intact.
+
+| Check | Result | Evidence / limits |
+|---|---|---|
+| Frontend production build | **PASS** | `npm run build -w apps/frontend` completed successfully after map integration. |
+| Backend JavaScript syntax | **PASS** | `node --check` passed for all `apps/backend/src/**/*.js` files. |
+| Git diff whitespace check | **PASS** | `git diff --check` reported no whitespace errors (Git emitted line-ending notices only). |
+| Direct `/map` route, marker selection, filters, guide navigation and external Maps URLs | **NOT BROWSER-TESTED** | Routes and handlers are present; build confirms compilation only. |
+| Authentication regression | **SOURCE PRESERVED; NOT LIVE-TESTED** | Existing 15-second auth timeout, duplicate-submit lock, response validation and handlers remain in `App.jsx`. |
+| Responsive layouts and reduced motion | **SOURCE REVIEW ONLY** | Map breakpoints and reduced-motion rules are included; no device viewport was exercised. |
+
+OpenStreetMap and Google Maps links require network access. Curated marker coordinates are approximate editorial locations, not navigation coordinates.
+
+## Social travel platform foundation — 2026-12-04
+
+The existing Saarthi application now includes social profiles and profile media, follow requests, traveller discovery, collaboration requests, group travel planning, trip suggestions/discussion, a backend-issued passport badge catalogue, destination visit verification, story/reel post types, follow-feed pagination and persistent highlights. The new frontend surfaces are integrated into the existing app; the map and previous auth timeout handling were retained. Implementation scope and known product gaps are listed in `docs/SOCIAL_TRAVEL_PLATFORM.md`.
+
+| Check | Result | Evidence / limits |
+|---|---|---|
+| Frontend production build | **PASS** | `npm run build -w apps/frontend` completed; Vite transformed 1,587 modules. |
+| Backend JavaScript syntax | **PASS** | `node --check` passed for every `apps/backend/src/**/*.js` file. |
+| Git diff whitespace check | **PASS** | `git diff --check` returned 0; Git emitted line-ending notices only. |
+| Auth timeout and duplicate-submit behavior | **PRESERVED; NOT LIVE-TESTED** | Existing auth implementation in `App.jsx` was preserved. |
+| MongoDB persistence, indexes and authorization | **NOT LIVE-TESTED** | No controlled database was available; Atlas connection limits are recorded above. |
+| Registration, follows, groups, story expiry, highlights and badge award workflows | **NOT END-TO-END TESTED** | Build and syntax checks do not establish runtime/API behavior. No account or record was created. |
+| Responsive layouts / accessibility / mobile gestures | **SOURCE ONLY** | Responsive styles and controls are present; no browser/device viewport validation was performed. |
+| `.env` and existing records | **PRESERVED** | No `.env` or live database was modified. |
+
+This is not a production-readiness signoff. Remaining user-facing and operational gaps include story reactions/replies, a dedicated reels feed, follower/following list UI, evidence upload and admin review screens, and live workflow QA.

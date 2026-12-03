@@ -2,6 +2,7 @@ import express,{Router} from 'express';
 import mongoose from 'mongoose';
 import Media from '../models/Media.js';
 import Post from '../models/Post.js';
+import User from '../models/User.js';
 import {requireAuth} from '../middleware/auth.js';
 
 const r=Router();
@@ -11,7 +12,10 @@ const maxBytes=8*1024*1024;
 r.post('/',requireAuth,express.raw({type:'application/octet-stream',limit:'8mb'}),async(req,res,next)=>{
   try{
     const contentType=String(req.get('x-media-type')||'').split(';')[0].toLowerCase();
+    const usage=String(req.get('x-media-usage')||'post').toLowerCase();
+    if(!['post','avatar','cover'].includes(usage))return res.status(400).json({message:'Media usage is invalid.'});
     if(!types.has(contentType))return res.status(415).json({message:'Upload a JPG, PNG, WebP, MP4 or WebM file.'});
+    if(usage!=='post'&&!contentType.startsWith('image/'))return res.status(415).json({message:'Profile photos and cover art must be images.'});
     const data=req.body;
     if(!Buffer.isBuffer(data)||data.length===0)return res.status(400).json({message:'Choose a file to upload.'});
     if(data.length>maxBytes)return res.status(413).json({message:'Files must be 8 MB or smaller.'});
@@ -21,8 +25,25 @@ r.post('/',requireAuth,express.raw({type:'application/octet-stream',limit:'8mb'}
       contentType==='video/mp4'?data.toString('ascii',4,8)==='ftyp':
       data.subarray(0,4).equals(Buffer.from([0x1a,0x45,0xdf,0xa3]));
     if(!signature)return res.status(415).json({message:'The file content does not match its media type.'});
-    const media=await Media.create({owner:req.user.sub,contentType,data});
+    const media=await Media.create({owner:req.user.sub,contentType,data,usage});
+    if(usage==='avatar'||usage==='cover'){
+      const field=usage==='avatar'?'avatarMedia':'coverMedia',urlField=usage==='avatar'?'avatarUrl':'coverUrl';
+      const user=await User.findByIdAndUpdate(req.user.sub,{$set:{[field]:media._id,[urlField]:`/api/media/profile/${req.user.sub}/${usage}`}},{new:true}).select('avatarUrl coverUrl');
+      return res.status(201).json({id:media.id,contentType:media.contentType,avatarUrl:user?.avatarUrl,coverUrl:user?.coverUrl});
+    }
     res.status(201).json({id:media.id,contentType:media.contentType});
+  }catch(error){next(error)}
+});
+
+r.get('/profile/:userId/:usage',async(req,res,next)=>{
+  try{
+    if(!mongoose.isValidObjectId(req.params.userId)||!['avatar','cover'].includes(req.params.usage))return res.status(404).end();
+    const field=req.params.usage==='avatar'?'avatarMedia':'coverMedia';
+    const user=await User.findById(req.params.userId).select(field);
+    if(!user?.[field])return res.status(404).end();
+    const media=await Media.findOne({_id:user[field],owner:user._id,usage:req.params.usage}).select('contentType data');
+    if(!media)return res.status(404).end();
+    res.set('Content-Type',media.contentType).set('Cache-Control','public, max-age=300').send(media.data);
   }catch(error){next(error)}
 });
 

@@ -24,6 +24,9 @@ import itineraryRoutes from './routes/itineraries.js';
 import messageRoutes from './routes/messages.js';
 import userRoutes from './routes/users.js';
 import mediaRoutes from './routes/media.js';
+import passportRoutes from './routes/passport.js';
+import communityRoutes from './routes/community.js';
+import highlightRoutes from './routes/highlights.js';
 
 // Models and utilities
 import Message from './models/Message.js';
@@ -145,6 +148,9 @@ app.use('/api/media', mediaRoutes);
 app.use('/api/itineraries', itineraryRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/passport', passportRoutes);
+app.use('/api/community', communityRoutes);
+app.use('/api/highlights', highlightRoutes);
 
 // Socket.IO authentication
 io.use((socket, next) => {
