@@ -65,3 +65,35 @@ Computer Use stopped further browser interaction because it could not determine 
 | Remaining final functional QA phases | **NOT TESTED / PARTIAL as above** | No controlled account or persistent social/itinerary data was created. Browser bridge restrictions prevented completing these phases. See the prior live-browser table for individual scope and limits. |
 
 No reproducible defect was observed in the flows exercised, so no application code was changed. The requested full functional QA is **incomplete**: authentication edge cases/token refresh, all destinations, sharing, exhaustive media checks, creator/social writes, itinerary writes, responsive viewport sizes, and full browser diagnostics remain unverified. The evidence supports a **limited controlled demo only** for the homepage, observed destination/media flows, API health, and local checklist behavior; it does not support a production-readiness claim.
+
+## Urgent signup hang investigation — 2026-12-03
+
+### Trace and finding
+
+The signup UI sends `POST ${API_BASE}/api/auth/register` with the form's name, email and password JSON and `credentials: 'include'`. For a page hosted at `http://localhost:5173`, the source-configured default is `http://localhost:5000/api/auth/register`; a build-time `VITE_API_URL` can override that. The frontend previously awaited `fetch()` and then `response.json()` without any deadline. Its `finally` did reset loading, but only after the fetch and body read settled. Thus a connection/response that remained pending left the modal in its busy state indefinitely. The handler also relied only on the disabled button to prevent repeat submissions.
+
+The backend registration route validates input, checks duplicate email (409), creates a user with `bcrypt.hash(password, 12)`, stores a hashed refresh token and returns 201 JSON with a public user and access token. The Mongoose model stores only `passwordHash` (`select:false`) and enforces a unique normalized email. The backend enables credentialed CORS for the configured client origin and explicitly allows `http://localhost:5173` in development; the refresh cookie is HTTP-only and SameSite=Lax. No backend code change was indicated by this trace.
+
+### Reproduction limits and actual response
+
+Starting the existing configured project started Vite on 5175 because 5173 and 5174 were occupied, but the API process failed before Express began listening. Backend logs reported: `MongoDB connection failed: Could not connect to any servers in your MongoDB Atlas cluster` and the Atlas IP allowlist explanation. A direct local check to `http://localhost:5000/api/health` and a password-free POST probe to `/api/auth/register` did not receive an HTTP response; curl to `127.0.0.1:5000` reported connection timed out. Therefore **no registration request reached the route in this run**; there is no observed HTTP status or response body to report. This confirms the current environment cannot perform signup, but it does not prove that Atlas connectivity caused the previously observed browser session's pending request.
+
+The browser bridge again stopped interaction because it could not establish the current browser URL with enough confidence. I could not inspect a browser Network panel or submit signup in the browser. No password was logged or included in diagnostics. No test account was created and no database record was changed.
+
+### Change and verification
+
+Updated `apps/frontend/src/App.jsx` only. Authentication API calls now have a 15-second abort deadline that covers both fetch and response JSON parsing. Timeout and network failures produce visible messages; backend JSON validation/duplicate messages continue to pass through. Auth submission uses a ref lock against duplicate submissions, validates the expected success response, and always clears the lock and loading state in `finally`. The existing modal markup and styles are unchanged. The timeout is scoped to auth requests so unrelated API requests retain their prior behavior.
+
+| Test | Result | Evidence |
+|---|---|---|
+| Auth submit try/catch/finally and duplicate guard | **PASS (source review)** | Confirmed lock before request and unconditional lock/loading reset in `finally`. |
+| Auth request timeout and network error path | **PARTIAL** | 15-second timeout is implemented through fetch and response parsing. Browser interaction could not exercise the UI path. |
+| Frontend production build | **PASS** | `npm run build` completed successfully after the change. |
+| `git diff --check` | **PASS** | No whitespace errors. |
+| Controlled successful signup | **NOT TESTED** | API never listened because Atlas connection failed before startup; no user created. |
+| Duplicate email / invalid email / short password | **NOT TESTED** | No request reached the Express route. |
+| Login after signup / session restoration for new account | **NOT TESTED** | No controlled account could be created. |
+| Backend unavailable message in browser | **NOT TESTED** | Local request probe could not connect, but browser UI could not be exercised. |
+| Existing MongoDB records and `.env` | **PRESERVED** | No record operation was performed; `.env` was not read or modified. |
+
+**Root cause statement:** the reproduced code defect is an unbounded auth request wait, which explains how `busy` can remain true forever when the request or response body never settles. The immediate reproducible infrastructure blocker here is Atlas connection failure before API startup. The exact pending stage of the originally reported browser request and successful end-to-end registration remain unverified until the configured Atlas network access permits this backend to connect.

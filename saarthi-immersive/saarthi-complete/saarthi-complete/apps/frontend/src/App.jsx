@@ -70,13 +70,21 @@ function SavedItineraryControls({items,onMove,onRemove,onAdd,onDelete}){
   return <section className="itinerary-management"><span className="section-kicker">EDIT YOUR STOPS</span>{items.map(item=><article key={item._id}><div className="itinerary-manage-heading"><h3>{item.title}</h3><button className="text-link" onClick={()=>onDelete(item)}>Delete journey</button></div><ol>{(item.stops||[]).map((stop,index)=><li key={stop._id||index}><span>{stop.title}</span><div className="stop-controls"><button type="button" onClick={()=>onMove(item,index,-1)} aria-label={`Move ${stop.title} up`}>↑</button><button type="button" onClick={()=>onMove(item,index,1)} aria-label={`Move ${stop.title} down`}>↓</button><button type="button" onClick={()=>onRemove(item,index)} aria-label={`Remove ${stop.title}`}>×</button></div></li>)}</ol><form className="add-plan-stop" onSubmit={event=>{event.preventDefault();onAdd(item,drafts[item._id]||'');setDrafts(current=>({...current,[item._id]:''}));}}><input value={drafts[item._id]||''} onChange={event=>setDrafts(current=>({...current,[item._id]:event.target.value}))} placeholder="Add a stop"/><button className="text-link">Add stop <ArrowUpRight size={14}/></button></form></article>)}</section>;
 }
 
-async function api(path,{token,...options}={}){
+async function api(path,{token,timeoutMs=0,...options}={}){
   const headers={'Content-Type':'application/json',...(options.headers||{})};
   if(token)headers.Authorization=`Bearer ${token}`;
-  let response;
-  try{response=await fetch(`${API_BASE}/api${path}`,{...options,headers,credentials:'include'});}
-  catch{throw new Error('Saarthi could not reach the API. Check the server and network connection.');}
-  const body=await response.json().catch(()=>({}));
+  const controller=timeoutMs?new AbortController():null;
+  const timeout=controller?setTimeout(()=>controller.abort(),timeoutMs):null;
+  let response,body;
+  try{
+    response=await fetch(`${API_BASE}/api${path}`,{...options,headers,credentials:'include',...(controller?{signal:controller.signal}:{})});
+    body=await response.json().catch(error=>{if(controller?.signal.aborted)throw error;return {};});
+  }
+  catch(error){
+    if(controller?.signal.aborted)throw new Error('Saarthi did not receive a response in time. Please try again.');
+    throw new Error('Saarthi could not reach the API. Check the server and network connection.');
+  }
+  finally{if(timeout)clearTimeout(timeout);}
   if(!response.ok){const error=new Error(body.message||`Request failed (${response.status})`);error.status=response.status;throw error;}
   return body;
 }
@@ -96,6 +104,7 @@ function App(){
   const [packingItems,setPackingItems]=useState(()=>{try{const saved=JSON.parse(localStorage.getItem('saarthi_packing_list')||'null');return Array.isArray(saved)?saved:[{id:'id',label:'Photo ID and travel documents',done:false},{id:'meds',label:'Personal medicines and prescriptions',done:false},{id:'charger',label:'Phone charger and power bank',done:false},{id:'clothes',label:'Weather-appropriate clothing',done:false},{id:'water',label:'Reusable water bottle',done:false},{id:'cash',label:'Cash and payment cards',done:false}];}catch{return []}}),[packingDraft,setPackingDraft]=useState('');
   const [journeyForm,setJourneyForm]=useState({title:'',destination:'',startDate:'',endDate:'',notes:''}),[planStopDraft,setPlanStopDraft]=useState('');
   const sessionRestoreStarted=useRef(false);
+  const authRequestInFlight=useRef(false);
   const videoRef=useRef(null),trackRef=useRef(null),composerRef=useRef(null),dragRef=useRef(null),suppressCardClick=useRef(false);
 
   const saveSession=(nextUser,nextToken)=>{setUser(nextUser);setToken(nextToken);localStorage.setItem('saarthi_user',JSON.stringify(nextUser));localStorage.setItem('saarthi_access',nextToken);};
@@ -152,7 +161,7 @@ function App(){
   const savedSlugs=user?.savedDestinations||[];
 
   const openAuth=(mode='Login')=>{setAuthMode(mode);setModal('auth');setNotice('');};
-  const handleAuth=async event=>{event.preventDefault();setBusy(true);setNotice('');try{const data=await api(`/auth/${authMode==='Login'?'login':'register'}`,{method:'POST',body:JSON.stringify(authForm)});saveSession(data.user,data.accessToken);setModal('');setAuthForm({name:'',email:'',password:''});}catch(error){setNotice(error.message);}finally{setBusy(false);}};
+  const handleAuth=async event=>{event.preventDefault();if(authRequestInFlight.current)return;authRequestInFlight.current=true;setBusy(true);setNotice('');try{const data=await api(`/auth/${authMode==='Login'?'login':'register'}`,{method:'POST',body:JSON.stringify(authForm),timeoutMs:15000});if(!data?.user||!data?.accessToken)throw new Error('The API returned an unexpected response. Please try again.');saveSession(data.user,data.accessToken);setModal('');setAuthForm({name:'',email:'',password:''});}catch(error){setNotice(error.message||'Signup could not be completed. Please try again.');}finally{authRequestInFlight.current=false;setBusy(false);}};
   const logout=async()=>{try{await api('/auth/logout',{token,method:'POST'});}catch{}setUser(null);setToken('');localStorage.removeItem('saarthi_user');localStorage.removeItem('saarthi_access');setPage('home');setNotice('You are signed out.');};
   const requireUser=()=>{if(user)return true;openAuth('Login');setNotice('Log in to save your journeys and travel notes.');return false;};
   const toggleSave=async destination=>{if(!requireUser())return;try{const data=await api(`/auth/saved-destinations/${destination.slug}`,{token,method:'POST'});const next={...user,savedDestinations:data.savedDestinations};saveSession(next,token);setNotice(data.saved?'Saved to your journeys.':'Removed from your saved places.');}catch(error){setNotice(error.message);}};
