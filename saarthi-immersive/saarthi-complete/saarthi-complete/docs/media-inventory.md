@@ -1,3 +1,5 @@
+> **Audit status:** This document contains earlier claims that conflict with other media records about clip subjects and rotation counts. Do not rely on its orientation claims as a fresh verification. See [media-audit-final.md](media-audit-final.md) for the current per-file inventory and explicit verification status.
+
 # Saarthi media inventory
 
 Inventory from decoded media frames and file inspection on 2026-12-03. All seven public clips are landscape MP4 files. The four inverted clips have been physically re-encoded with a 180-degree frame transform; no CSS rotation is used. Each re-encode keeps the original AAC audio stream by copying it unchanged.

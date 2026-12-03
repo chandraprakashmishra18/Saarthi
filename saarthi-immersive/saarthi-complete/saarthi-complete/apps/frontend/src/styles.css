@@ -101,3 +101,8 @@
 @media(max-width:620px){.itinerary-management{margin-left:7vw;margin-right:7vw}.itinerary-manage-heading{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.primary-placement{transition:none}}
 .video-fallback img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.video-fallback small{position:relative;z-index:1;padding:8px 10px;background:#15221bb8}
+
+.destination-card[role=link],.emotion-card[role=link],.experience-tile[role=link]{cursor:pointer}
+.destination-card[role=link]:focus-visible,.emotion-card[role=link]:focus-visible,.experience-tile[role=link]:focus-visible{outline:2px solid #52695b;outline-offset:4px}
+.video-loading{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);padding:8px 11px;background:#15221bb8;color:#fff;font-size:9px;letter-spacing:.08em;text-transform:uppercase}
+@media(max-width:620px){.destination-card[role=link],.emotion-card[role=link],.experience-tile[role=link]{min-height:0}}
