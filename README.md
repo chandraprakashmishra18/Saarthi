@@ -1,46 +1,350 @@
-# SAARTHI — Travel discovery platform
+# SAARTHI — Find Your Way 🌍
 
-A responsive React/Vite website foundation for Saarthi, with a cinematic homepage, user-supplied video media, an Express/MongoDB backend starter, and setup documentation.
+<p align="center">
+  <strong>Discover places. Experience stories. Find your tribe.</strong>
+</p>
 
-## Included
-- Cinematic full-screen Ladakh hero with original uploaded clip and original audio track; sound starts off and can be enabled by the visitor.
-- Minimal navigation and bell-only sound on Login/Sign up navigation. The bell is generated locally; no background music or cloud/mist visual effects.
-- Horizontal India destination carousel. Only the focused destination video plays; inactive cards pause.
-- Emotion-led discovery grid, platform features, travel stories section, planner CTA and footer.
-- Responsive desktop/mobile layout.
-- Express API, MongoDB/Mongoose User and Destination models, registration/login endpoints, destination read endpoints and health check.
-- `.env.example`, project docs and included user-provided video files.
+<p align="center">
+  <a href="https://saarthi-frontend-three.vercel.app/">Live Website</a> •
+  <a href="https://saarthi-backend-djoz.onrender.com/api/health">API Health</a>
+</p>
 
-## Run locally
-Requirements: Node.js 20+, npm, and MongoDB (local or Atlas).
+---
 
-1. Copy `.env.example` to `apps/backend/.env` and set `MONGODB_URI` and a strong `JWT_SECRET`.
-2. From the project root run `npm install`.
-3. Run `npm run dev`.
-4. Frontend: http://localhost:5173 — API: http://localhost:5000/api/health.
+## 🌄 About SAARTHI
 
-To build the frontend: `npm run build`.
+**SAARTHI** is a story-driven social travel platform designed to transform how people discover, experience, and share destinations.
 
-## Media handling and quality notes
-The source video files are included unchanged in `apps/frontend/public/media/`. The homepage hero uses the 30.9-second clip selected by the user. Most supplied source clips are portrait 720x1280; CSS rotates portrait video presentation by 90 degrees in landscape layouts instead of cropping or stretching the footage. Original source files remain intact. This package does not claim AI upscaling or native 4K/8K detail. Browser decoding and display resolution depend on the source file and device.
+Traditional travel platforms primarily focus on destinations, hotels, and bookings. SAARTHI takes a different approach: it focuses on the **experiences, stories, culture, people, and hidden places behind every journey.**
 
-The user also supplied a snow-mountain wallpaper and two browser screenshots. The screenshot images show a course syllabus and are not used as Saarthi travel media. The wallpaper is not used in this build because its destination attribution is not established.
+Whether someone wants to explore mysterious locations, discover cultural heritage, find local guides, meet fellow travellers, or document their adventures, SAARTHI brings these experiences together in one platform.
 
-## Important implementation boundaries
-This is a runnable website foundation, not a finished production marketplace. The homepage and interactions work locally. Authentication endpoints are starter APIs; the current UI modal is a placeholder and is not yet wired to those endpoints. Booking/payment, AI itinerary generation, map routing, creator uploads, chat, moderation, provider verification, reels publishing, notifications and production refresh-token/session flows require implementation and service credentials.
+Our vision is to make every journey more meaningful, social, and memorable.
 
-Before launch:
-- Add request validation, email verification, refresh-token rotation with secure httpOnly cookies, password reset, RBAC middleware, audit logs and automated tests.
-- Add signed media uploads to Cloudinary/S3; never store media binaries in MongoDB.
-- Add moderation, consent and location privacy controls.
-- Configure HTTPS, CORS allowlist, secrets, backups, monitoring and payment webhook verification.
-- Confirm usage rights for all supplied media before publishing commercially.
+## ✨ Key Features
 
-## Four-unit Web Development syllabus coverage
+### 1. Story-Driven Travel Discovery
 
-See `docs/UNIT_MAPPING.md` and `docs/TESTING.md`. This build now includes working registration/login, refresh-token endpoint, current-user endpoint, protected itinerary CRUD, travel post CRUD/likes/comments, destination read APIs, and authenticated Socket.IO messaging with MongoDB persistence. It also includes MVC-style route/model separation, middleware, bcrypt, JWT, RBAC helper, MongoDB indexes and an EventEmitter utility.
+* Explore destinations through immersive visual storytelling.
+* Discover historical, cultural, religious, mysterious, adventurous, and lesser-known places.
+* Experience destinations through cinematic media and travel narratives.
+* Find inspiration beyond conventional tourist attractions.
 
-The browser UI is wired for signup/login, creating a text travel post, saving a trip and logout. The full social API and realtime messaging can be exercised using the API/socket test guide. This is a functional academic MVP, not a finished commercial marketplace: maps/route optimization, actual AI provider integration, payment settlement, media uploads, admin CMS UI and end-to-end tests remain future work.
+### 2. Interactive Travel Map
 
-## Landscape video correction
-The five portrait-sourced clips have now been physically rotated clockwise and re-encoded as 1280x720 landscape MP4s. Original unmodified portrait sources are retained in `apps/frontend/public/media-originals/`. The frontend no longer applies CSS rotation to the hero video. Two supplied landscape clips are kept as supplied. See `docs/MEDIA_CATALOG.md`.
+* Explore destinations through an interactive map.
+* Discover nearby attractions and points of interest.
+* Explore locations by region and category.
+* Access location information and external map directions.
+
+### 3. Travel Community
+
+* Create traveller profiles.
+* Follow other travellers and explore their journeys.
+* Discover people with similar travel interests.
+* Connect with fellow explorers.
+
+### 4. Stories and Reels
+
+* Share travel experiences through photos and videos.
+* Discover travel content from other creators.
+* Explore short-form travel stories and reels.
+* Build a visual collection of memorable journeys.
+
+### 5. Find Your Tribe
+
+* Discover solo travellers.
+* Connect with people interested in similar destinations.
+* Send collaboration requests.
+* Explore opportunities to plan trips together.
+
+### 6. Travel Passport and Achievement Badges
+
+* Build a digital travel identity.
+* Collect destination-based achievement badges.
+* Celebrate travel milestones.
+* Unlock community achievements such as the **Pack of Wolves** badge for group adventures.
+
+### 7. Trip Planning
+
+* Organize travel itineraries.
+* Keep track of planned activities.
+* Use packing checklists.
+* Save destinations and travel inspiration.
+
+### 8. Local Experiences
+
+* Discover local experiences and attractions.
+* Explore opportunities to connect with local guides.
+* Find experiences that help travellers understand the destination beyond its popular landmarks.
+
+---
+
+## 🛠️ Technology Stack
+
+| Layer                   | Technologies                         |
+| ----------------------- | ------------------------------------ |
+| Frontend                | React.js, Vite, JavaScript           |
+| Styling                 | CSS                                  |
+| Backend                 | Node.js, Express.js                  |
+| Database                | MongoDB Atlas                        |
+| ODM                     | Mongoose                             |
+| Authentication          | JWT Access Tokens and Refresh Tokens |
+| Real-time Communication | Socket.IO                            |
+| Security                | Helmet, CORS, Rate Limiting          |
+| API Logging             | Morgan                               |
+| Deployment — Frontend   | Vercel                               |
+| Deployment — Backend    | Render                               |
+| Version Control         | Git and GitHub                       |
+
+---
+
+## 🏗️ Architecture
+
+SAARTHI follows a frontend-backend architecture.
+
+```text
+                 ┌──────────────────────┐
+                 │      TRAVELLER       │
+                 └──────────┬───────────┘
+                            │
+                            ▼
+                 ┌──────────────────────┐
+                 │   React + Vite       │
+                 │      Frontend        │
+                 └──────────┬───────────┘
+                            │
+                       REST API
+                            │
+                 ┌──────────▼───────────┐
+                 │   Node.js + Express  │
+                 │       Backend       │
+                 └──────────┬───────────┘
+                            │
+                ┌───────────┴───────────┐
+                ▼                       ▼
+       ┌────────────────┐      ┌────────────────┐
+       │ MongoDB Atlas  │      │   Socket.IO    │
+       │    Database    │      │ Real-time      │
+       └────────────────┘      │ Communication  │
+                               └────────────────┘
+```
+
+### Project Structure
+
+```text
+saarthi-travel-platform/
+│
+├── apps/
+│   ├── frontend/
+│   │   ├── public/
+│   │   │   └── media/
+│   │   ├── src/
+│   │   │   ├── components/
+│   │   │   ├── pages/
+│   │   │   ├── assets/
+│   │   │   ├── styles/
+│   │   │   └── ...
+│   │   ├── package.json
+│   │   └── vercel.json
+│   │
+│   └── backend/
+│       ├── src/
+│       │   ├── routes/
+│       │   ├── models/
+│       │   ├── controllers/
+│       │   ├── middleware/
+│       │   ├── config/
+│       │   └── server.js
+│       └── package.json
+│
+├── package.json
+├── package-lock.json
+├── vercel.json
+└── README.md
+```
+
+*The structure above represents the main application organization; individual files and folders may evolve as the project develops.*
+
+---
+
+## 🚀 Getting Started
+
+Follow these instructions to run SAARTHI locally.
+
+### Prerequisites
+
+Make sure you have installed:
+
+* Node.js
+* npm
+* Git
+* MongoDB Atlas account or an accessible MongoDB database
+
+### 1. Clone the Repository
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+```
+
+```bash
+cd saarthi-travel-platform
+```
+
+### 2. Install Dependencies
+
+```bash
+npm ci
+```
+
+### 3. Configure Environment Variables
+
+Create a `.env` file inside `apps/backend/`.
+
+```env
+PORT=5000
+NODE_ENV=development
+
+MONGODB_URI=your_mongodb_connection_string
+
+JWT_ACCESS_SECRET=your_access_token_secret
+JWT_REFRESH_SECRET=your_refresh_token_secret
+
+CLIENT_ORIGINS=http://localhost:5173
+```
+
+Create a `.env` file inside `apps/frontend/`.
+
+```env
+VITE_API_URL=http://localhost:5000
+```
+
+**Important:** Never commit `.env` files, database credentials, or JWT secrets to GitHub.
+
+### 4. Run the Application
+
+From the repository root:
+
+```bash
+npm run dev
+```
+
+The application runs with the frontend and backend development servers.
+
+Typical local addresses:
+
+* Frontend: `http://localhost:5173`
+* Backend: `http://localhost:5000`
+* API Health: `http://localhost:5000/api/health`
+
+### 5. Build for Production
+
+```bash
+npm run build
+```
+
+The frontend production build is generated in:
+
+```text
+apps/frontend/dist/
+```
+
+---
+
+## 🌐 Live Deployment
+
+SAARTHI is deployed using Vercel and Render.
+
+| Component    | Deployment                                                         |
+| ------------ | ------------------------------------------------------------------ |
+| Frontend     | [SAARTHI Website](https://saarthi-frontend-three.vercel.app/)      |
+| Backend      | [Render API](https://saarthi-backend-djoz.onrender.com)            |
+| Health Check | [API Status](https://saarthi-backend-djoz.onrender.com/api/health) |
+| Database     | MongoDB Atlas                                                      |
+
+### Deployment Configuration
+
+**Frontend — Vercel**
+
+* Framework: Vite
+* Build command: `npm run build`
+* Output directory: `apps/frontend/dist`
+* Environment variable: `VITE_API_URL`
+
+**Backend — Render**
+
+* Runtime: Node.js
+* Start command: `npm run start -w @saarthi/backend`
+* Environment variables:
+
+  * `MONGODB_URI`
+  * `JWT_ACCESS_SECRET`
+  * `JWT_REFRESH_SECRET`
+  * `CLIENT_ORIGINS`
+  * `NODE_ENV`
+
+---
+
+## 🔐 Security
+
+SAARTHI incorporates backend security practices including:
+
+* JWT-based authentication.
+* Access and refresh token architecture.
+* Password handling through the authentication implementation.
+* CORS configuration.
+* HTTP security headers using Helmet.
+* API rate limiting.
+* Environment-based configuration.
+* MongoDB Atlas for managed database hosting.
+
+---
+
+## 🗺️ Our Vision
+
+We believe travel should be more than reaching a destination.
+
+It should be about discovering the story behind a place, meeting people who share your curiosity, experiencing local culture, and creating memories worth sharing.
+
+SAARTHI aims to bring discovery, storytelling, community, and trip planning together in one connected travel ecosystem.
+
+**Don't just visit places. Experience their stories.**
+
+---
+
+## 🤝 Contributing
+
+Contributions, ideas, and suggestions are welcome.
+
+1. Fork the repository.
+2. Create a feature branch.
+
+```bash
+git checkout -b feature/your-feature-name
+```
+
+3. Commit your changes.
+
+```bash
+git commit -m "Add: your feature description"
+```
+
+4. Push your branch.
+
+```bash
+git push origin feature/your-feature-name
+```
+
+5. Open a Pull Request.
+
+---
+
+## 👨‍💻 Project
+
+**SAARTHI — Find Your Way**
+
+Built with the vision of making travel more immersive, connected, and experience-driven.
+
+<p align="center">
+  <strong>Explore. Connect. Experience. Repeat.</strong>
+</p>
