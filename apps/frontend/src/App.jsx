@@ -8,7 +8,11 @@ import TravelTribe from './TravelTribe.jsx';
 import TravelPassport from './TravelPassport.jsx';
 import TripHighlights from './TripHighlights.jsx';
 
-const API_BASE=(import.meta.env.VITE_API_URL||`${window.location.protocol}//${window.location.hostname}:5000`).replace(/\/$/,'');
+const configuredApiUrl=import.meta.env.VITE_API_URL?.trim();
+if(import.meta.env.PROD&&!configuredApiUrl){
+  throw new Error('VITE_API_URL must be configured with the production Saarthi API URL.');
+}
+const API_BASE=(configuredApiUrl||`${window.location.protocol}//${window.location.hostname}:5000`).replace(/\/$/,'');
 const categories=['Adventure','Trekking','Culture and heritage','Spiritual journeys','Food','Wildlife','Hidden gems'];
 const resolveMedia=value=>String(value||'');
 const reindexStops=stops=>stops.map((stop,index)=>({...stop,day:index+1,order:index,title:/^Day \d+:\s*/.test(String(stop.title||''))?String(stop.title).replace(/^Day \d+:\s*/,`Day ${index+1}: `):stop.title}));
